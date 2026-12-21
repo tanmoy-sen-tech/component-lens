@@ -53,6 +53,10 @@ Angular is a trademark of Google LLC. Component Lens is not affiliated with or e
 
 Rebuild the screenshots and tile with `npm run store-assets`.
 
+Optional: a **Global promo video** (a YouTube URL). Render it from
+[`promo/`](../promo/README.md), upload it to YouTube (public or unlisted), and paste
+the link.
+
 ### Additional fields
 
 - **Homepage URL:** https://github.com/tanmoy-sen-tech/component-lens

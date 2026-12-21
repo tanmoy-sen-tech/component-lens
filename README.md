@@ -179,6 +179,8 @@ After the first manual upload, releases are automated: pushing a `vX.Y.Z` tag
 builds the ZIP, attaches it to a GitHub release and submits it to the store.
 See [docs/releasing.md](docs/releasing.md).
 
+A 40-second promo video is built with Remotion in [promo/](promo/README.md).
+
 ```bash
 npm run zip
 ```

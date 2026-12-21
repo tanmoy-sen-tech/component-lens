@@ -1,0 +1,59 @@
+# Promo video
+
+A 40-second, 1920×1080 promo for Component Lens, made with
+[Remotion](https://www.remotion.dev/). Every UI frame in it is a capture of the
+real extension running on the sample app in
+`docs/store-assets/src/demo-app.html`, so the video stays true to what ships.
+
+```
+Intro → "Which library built this?" → hover card → outlines → page map
+      → toolbar popup → options and packs → call to action
+```
+
+## Render
+
+Run under Node 24, from this folder:
+
+```bash
+npm install
+npm run render
+```
+
+That writes `out/component-lens-promo.mp4` (H.264, about 6 MB). The first run
+downloads Remotion's headless Chrome. Other commands:
+
+| Command | What it does |
+|---|---|
+| `npm run studio` | Opens Remotion Studio to preview and scrub the timeline |
+| `npm run still -- --frame=300` | Renders one frame to `out/still.png` |
+| `npm run capture` | Re-captures the UI images in `public/` (needs Google Chrome) |
+| `npm run typecheck` | Type-checks the scenes |
+
+Run `npm run capture` after changing the extension's UI, the sample app or the
+example pack, then render again.
+
+## How it is built
+
+- `scripts/capture.mjs` screenshots the sample app with headless Chrome at 2x:
+  clean, with the hover card pinned, and with the page map open, plus the toolbar
+  popup and the options page. It also records every outline box the extension
+  draws (position, label, colour) in `public/outlines.json`.
+- `src/scenes/` animates those captures: the cursor, hover box, camera zooms and
+  outline boxes are drawn in React on top of the screenshots, using the same
+  styles as `extension/content.js`.
+- `src/Promo.tsx` lays the scenes out on one timeline; scenes cross-fade over 15
+  frames, and captions stay out of the overlaps.
+
+Colours and fonts follow `design-system/component-lens/pages/extension.md`. The
+video uses system fonts only, so it looks slightly different on machines without
+SF Mono or JetBrains Mono.
+
+## Using it in the Chrome Web Store
+
+The store takes a YouTube link, not a file: upload the MP4 to YouTube (public or
+unlisted) and paste the URL into **Store listing → Global promo video**. The end
+card says "Free on the Chrome Web Store", so publish the video once the listing
+is live.
+
+Remotion is free for individuals and small teams; larger companies need a
+company licence. See [remotion.dev/license](https://www.remotion.dev/license).
