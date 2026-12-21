@@ -135,7 +135,12 @@ builds with `npm run pack:example`.
 
 ## Tests
 
-Run `npm run fixture`, then open:
+`npm run check` parses every script, validates the manifest against the
+store's limits, confirms every referenced file exists, rejects network or
+remote code in `extension/`, and builds the example pack. GitHub runs it on
+every push and pull request.
+
+For the UI, run `npm run fixture`, then open:
 
 - <http://127.0.0.1:8765/test/fixture.html>: Nova UI, Legacy Kit and custom
   markup with a mock `ng` API, classified by the example pack. Add `?acme` to
@@ -178,6 +183,11 @@ That writes `dist/component-lens.zip` with only the `extension` folder: no
 packs, tests or scripts. `npm run icons` redraws the icons and
 `npm run store-assets` re-renders the screenshots and promo tile with headless
 Chrome.
+
+## Contributing
+
+Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Report security problems privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
