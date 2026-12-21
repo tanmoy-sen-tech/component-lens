@@ -9,7 +9,8 @@
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts Promo out/component-lens-promo.mp4",
     "still": "remotion still src/index.ts Promo out/still.png",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "voice": "node scripts/voice.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.551",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@types/react": "19.3.4",
+    "kokoro-js": "^1.2.1",
     "typescript": "5.9.3"
   }
 }
