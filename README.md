@@ -175,6 +175,10 @@ folder is gitignored) from
 Store process: what the repo already covers, what needs your account, and the
 dashboard values (in [docs/store-listing.md](docs/store-listing.md)).
 
+After the first manual upload, releases are automated: pushing a `vX.Y.Z` tag
+builds the ZIP, attaches it to a GitHub release and submits it to the store.
+See [docs/releasing.md](docs/releasing.md).
+
 ```bash
 npm run zip
 ```

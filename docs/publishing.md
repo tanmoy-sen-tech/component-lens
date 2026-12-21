@@ -57,9 +57,11 @@ These need you; nothing in the repo can do them.
 
 Manifest fields can't be edited in the dashboard. For every update:
 
-1. Raise `version` in `extension/manifest.json` (it must be higher than the
-   last upload).
-2. `npm run zip`, then upload on the item's **Package** tab and submit.
+1. Raise `version` in `extension/manifest.json` and `package.json` (it must be
+   higher than the last upload).
+2. Push a `vX.Y.Z` tag: the release workflow uploads and submits it
+   ([releasing.md](releasing.md)). Without the store secrets, `npm run zip` and
+   upload on the item's **Package** tab instead.
 3. Re-run `npm run store-assets` if the UI changed.
 
 ## If it is rejected
