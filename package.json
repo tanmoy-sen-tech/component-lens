@@ -8,6 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "check": "node scripts/check.mjs",
     "pack": "node scripts/build-pack.mjs",
     "pack:example": "node scripts/build-pack.mjs packs/example/pack.config.json",
     "fixture": "node scripts/serve.mjs",
