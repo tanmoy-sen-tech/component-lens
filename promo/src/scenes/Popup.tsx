@@ -2,8 +2,9 @@ import React from 'react';
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { Caption, Chip, Cursor, EASE_IN_OUT, ramp } from '../components';
 import { C } from '../theme';
+import { beat, Voice } from '../voice';
 
-export const POPUP_LENGTH = 150;
+export const POPUP_LENGTH = beat('popup', 150);
 const SCALE = 1.5; // popup.png is the 340×420 popup at 2x
 const LEFT = 1110;
 const TOP = 225;
@@ -21,6 +22,7 @@ export const Popup: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ opacity: 1 - exit }}>
+      <Voice id="popup" />
       <Caption
         kicker="On demand"
         title={"One click,\nany page"}

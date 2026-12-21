@@ -2,8 +2,10 @@ import React from 'react';
 import { AbsoluteFill, Img, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { ColourDashes, ramp } from '../components';
 import { C, MONO, SANS } from '../theme';
+import { beat, Voice } from '../voice';
 
-export const OUTRO_LENGTH = 165;
+// Holds the end card for a second after the narration.
+export const OUTRO_LENGTH = beat('outro', 165) + 30;
 
 /** Logo and call to action. */
 export const Outro: React.FC = () => {
@@ -14,6 +16,7 @@ export const Outro: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+      <Voice id="outro" />
       <Img src={staticFile('icon-128.png')} style={{ width: 170, height: 170, transform: `scale(${pop})`, marginBottom: 36 }} />
       <div style={{ font: `700 84px/1 ${MONO}`, color: C.fg, letterSpacing: -1, ...line(8) }}>Component Lens</div>
       <div style={{ font: `400 34px/1.4 ${SANS}`, color: C.fgSoft, marginTop: 24, ...line(18) }}>

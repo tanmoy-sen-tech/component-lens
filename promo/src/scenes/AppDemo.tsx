@@ -3,6 +3,7 @@ import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from 'rem
 import { BrowserWindow, Caption, Cursor, EASE_IN_OUT, Outline, OutlineData, ramp } from '../components';
 import data from '../../public/outlines.json';
 import { C, MONO } from '../theme';
+import { beat, Voice } from '../voice';
 
 const outlines = data.outlines as OutlineData[];
 const target = data.target; // the "New project" button (NvButtonComponent)
@@ -14,10 +15,11 @@ const order = [...outlines].sort((a, b) => (a.w * a.h > 600000 ? 1 : 0) - (b.w *
 
 // Phase starts, in this scene's local frames.
 const Q = 0; // "which one built this?"
-const HOVER = 120;
-const OUTLINES = 300;
-const MAP = 480;
-export const APP_DEMO_LENGTH = 675;
+// Each phase lasts at least its animation and long enough for its narration.
+const HOVER = Q + beat('problem', 120);
+const OUTLINES = HOVER + beat('hover', 180);
+const MAP = OUTLINES + beat('outlines', 180);
+export const APP_DEMO_LENGTH = MAP + beat('map', 195);
 
 // "?" boxes for the opening question.
 const QUESTION_BOXES = [target, first('LgButtonDirective'), first('NvBadgeComponent')];
@@ -74,6 +76,10 @@ export const AppDemo: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ opacity: 1 - exit }}>
+      <Voice id="problem" at={Q} />
+      <Voice id="hover" at={HOVER} />
+      <Voice id="outlines" at={OUTLINES} />
+      <Voice id="map" at={MAP} />
       <Caption
         kicker="The problem"
         title="Which library built this?"

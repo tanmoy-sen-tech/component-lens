@@ -1,8 +1,9 @@
 import React from 'react';
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from 'remotion';
 import { BrowserWindow, Caption, EASE_IN_OUT, ramp } from '../components';
+import { beat, Voice } from '../voice';
 
-export const OPTIONS_LENGTH = 150;
+export const OPTIONS_LENGTH = beat('options', 150);
 
 /** The options page: libraries and JSON packs. */
 export const Options: React.FC = () => {
@@ -13,6 +14,7 @@ export const Options: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ opacity: 1 - exit }}>
+      <Voice id="options" />
       <Caption
         kicker="Any design system"
         title="Bring your own libraries"

@@ -2,20 +2,24 @@ import React from 'react';
 import { AbsoluteFill, Img, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { ColourDashes, EASE_IN_OUT, ramp } from '../components';
 import { C, MONO, SANS } from '../theme';
+import { beat, Voice } from '../voice';
 
 const TITLE = 'Component Lens';
 
-/** Logo, typed title, tagline. Local frames 0–120. */
+export const INTRO_LENGTH = beat('intro', 120);
+
+/** Logo, typed title, tagline. */
 export const Intro: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const pop = spring({ frame, fps, config: { damping: 14, stiffness: 120 } });
   const typed = Math.round(ramp(frame, 12, 42, (t) => t) * TITLE.length);
   const tagline = ramp(frame, 40, 60);
-  const out = ramp(frame, 100, 120, EASE_IN_OUT);
+  const out = ramp(frame, INTRO_LENGTH - 20, INTRO_LENGTH, EASE_IN_OUT);
 
   return (
     <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', opacity: 1 - out, transform: `scale(${1 + out * 0.04})` }}>
+      <Voice id="intro" />
       <div style={{ display: 'flex', alignItems: 'center', gap: 56 }}>
         <Img
           src={staticFile('icon-128.png')}
