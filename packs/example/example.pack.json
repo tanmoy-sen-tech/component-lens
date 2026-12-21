@@ -1,0 +1,198 @@
+{
+  "name": "Example",
+  "version": 1,
+  "builtAt": "2026-12-21T08:20:24.113Z",
+  "libraries": [
+    {
+      "id": "nova",
+      "name": "Nova UI",
+      "color": "#0d9488",
+      "match": [
+        "token:--nv-"
+      ],
+      "exclude": [
+        "lg-page-header nv-badge",
+        "lg-page-header nv-tabs"
+      ],
+      "components": [
+        {
+          "kind": "component",
+          "className": "NvBadgeComponent",
+          "selector": "nv-badge",
+          "parts": [
+            {
+              "tag": "nv-badge",
+              "attrs": []
+            }
+          ],
+          "file": "src/nova/badge.ts"
+        },
+        {
+          "kind": "component",
+          "className": "NvButtonComponent",
+          "selector": "button[nv-button], a[nv-button]",
+          "parts": [
+            {
+              "tag": "button",
+              "attrs": [
+                "nv-button"
+              ]
+            },
+            {
+              "tag": "a",
+              "attrs": [
+                "nv-button"
+              ]
+            }
+          ],
+          "file": "src/nova/button.ts"
+        },
+        {
+          "kind": "component",
+          "className": "NvCardComponent",
+          "selector": "nv-card",
+          "parts": [
+            {
+              "tag": "nv-card",
+              "attrs": []
+            }
+          ],
+          "file": "src/nova/card.ts"
+        },
+        {
+          "kind": "directive",
+          "className": "NvLinkDirective",
+          "selector": "a[nv-link]",
+          "parts": [
+            {
+              "tag": "a",
+              "attrs": [
+                "nv-link"
+              ]
+            }
+          ],
+          "file": "src/nova/link.ts"
+        },
+        {
+          "kind": "component",
+          "className": "NvTabsComponent",
+          "selector": "nv-tabs",
+          "parts": [
+            {
+              "tag": "nv-tabs",
+              "attrs": []
+            }
+          ],
+          "file": "src/nova/tabs.ts"
+        },
+        {
+          "kind": "component",
+          "className": "NvTabButtonComponent",
+          "selector": "button[nv-tab-button]",
+          "parts": [
+            {
+              "tag": "button",
+              "attrs": [
+                "nv-tab-button"
+              ]
+            }
+          ],
+          "file": "src/nova/tabs.ts"
+        }
+      ],
+      "builtAt": "2026-12-21T08:20:24.113Z"
+    },
+    {
+      "id": "legacy",
+      "name": "Legacy Kit",
+      "color": "#7c3aed",
+      "match": [
+        "token:--lg-"
+      ],
+      "exclude": [],
+      "components": [
+        {
+          "kind": "directive",
+          "className": "LgButtonDirective",
+          "selector": "[lgButton]",
+          "parts": [
+            {
+              "tag": null,
+              "attrs": [
+                "lgbutton"
+              ]
+            }
+          ],
+          "file": "src/legacy/button.ts"
+        },
+        {
+          "kind": "directive",
+          "className": "LgInputDirective",
+          "selector": "input[lgInput]",
+          "parts": [
+            {
+              "tag": "input",
+              "attrs": [
+                "lginput"
+              ]
+            }
+          ],
+          "file": "src/legacy/button.ts"
+        },
+        {
+          "kind": "component",
+          "className": "LgCardComponent",
+          "selector": "lg-card",
+          "parts": [
+            {
+              "tag": "lg-card",
+              "attrs": []
+            }
+          ],
+          "file": "src/legacy/card.ts"
+        },
+        {
+          "kind": "component",
+          "className": "LgPageHeaderComponent",
+          "selector": "lg-page-header",
+          "parts": [
+            {
+              "tag": "lg-page-header",
+              "attrs": []
+            }
+          ],
+          "file": "src/legacy/page-header.ts"
+        },
+        {
+          "kind": "component",
+          "className": "LgHeaderTabsComponent",
+          "selector": "nv-tabs",
+          "parts": [
+            {
+              "tag": "nv-tabs",
+              "attrs": []
+            }
+          ],
+          "file": "src/legacy/page-header.ts"
+        },
+        {
+          "kind": "component",
+          "className": "LgHeaderBadgeComponent",
+          "selector": "nv-badge",
+          "parts": [
+            {
+              "tag": "nv-badge",
+              "attrs": []
+            }
+          ],
+          "file": "src/legacy/page-header.ts"
+        }
+      ],
+      "builtAt": "2026-12-21T08:20:24.113Z"
+    }
+  ],
+  "custom": {
+    "enabled": true,
+    "color": "#ea580c"
+  }
+}

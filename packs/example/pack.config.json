@@ -1,0 +1,22 @@
+{
+  "name": "Example",
+  "libraries": [
+    {
+      "id": "nova",
+      "name": "Nova UI",
+      "color": "#0d9488",
+      "match": ["token:--nv-"],
+      "exclude": ["lg-page-header nv-badge", "lg-page-header nv-tabs"],
+      "source": { "root": ".", "dirs": ["src/nova"] }
+    },
+    {
+      "id": "legacy",
+      "name": "Legacy Kit",
+      "color": "#7c3aed",
+      "match": ["token:--lg-"],
+      "exclude": [],
+      "source": { "root": ".", "dirs": ["src/legacy"] }
+    }
+  ],
+  "custom": { "enabled": true, "color": "#ea580c" }
+}

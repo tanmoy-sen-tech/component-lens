@@ -1,0 +1,279 @@
+// Rule engine shared by the content script, the options page and the popup.
+// The only place that knows the config and rule syntax: validate, compile, match.
+//
+// A library is matched by its rule lines and, optionally, by a component list
+// generated from source code (see scripts/build-pack.mjs).
+//
+// Tiers (higher wins, then component over directive, then library order):
+//   3  class name      class:Name, class:Prefix*, or a dev-mode name in the component list
+//   2  exact           any CSS selector, or a selector from the component list
+//   1  prefix          foo-*   [foo*]   .Foo*
+(() => {
+  const LIMITS = { libraries: 30, lines: 200, lineLength: 300, name: 60, components: 5000, text: 300 };
+  const HEX = /^#[0-9a-fA-F]{6}$/;
+  const SLUG = /^[a-z0-9-]+$/;
+  const TAG = /^[a-z][a-z0-9-]*$/;
+  const ATTR = /^[a-z_:][a-z0-9_.:-]*$/;
+  const CLASS_NAME = /^[A-Za-z_$][\w$]*$/;
+  const TIER = { class: 3, exact: 2, prefix: 1 };
+  // A single bare attribute selector ([acmeTooltip], [data-x="y"]) marks a directive.
+  const BARE_ATTR = /^(\[[^\]]+\])+$/;
+  const COMPONENT_RULE = 'component list';
+
+  // What a fresh install starts with: no libraries, unclaimed components shown as Custom.
+  const DEFAULT_CONFIG = { version: 1, libraries: [], custom: { enabled: true, color: '#ea580c' } };
+
+  function cssError(selector) {
+    try {
+      document.createDocumentFragment().querySelector(selector);
+      return null;
+    } catch (err) {
+      return `Not a valid CSS selector (${err.message.split(':').pop().trim() || 'syntax error'})`;
+    }
+  }
+
+  // One line -> { type, text, ... } | { error } | null (blank or comment).
+  function parseRule(raw, field = 'match') {
+    const text = String(raw ?? '').trim();
+    if (!text || text.startsWith('#')) return null;
+    let m;
+    if (/^registry:/.test(text)) {
+      return { text, error: 'registry: rules are no longer supported: import a pack with a component list instead' };
+    }
+    if ((m = text.match(/^token:(.*)$/))) {
+      if (field !== 'match') return { text, error: 'token: rules belong in Match, not Exclude' };
+      if (!/^--[\w-]*$/.test(m[1])) return { text, error: 'token: needs a custom-property prefix, e.g. token:--acme-' };
+      return { type: 'token', text, prefix: m[1] };
+    }
+    if ((m = text.match(/^class:(.*)$/))) {
+      const cm = m[1].match(/^([A-Za-z_$][\w$]*)(\*)?$/);
+      if (!cm) return { text, error: 'class: needs a class name or prefix, e.g. class:Acme* or class:AcmeCard' };
+      return { type: 'class', text, name: cm[1], prefix: Boolean(cm[2]) };
+    }
+    if ((m = text.match(/^([a-zA-Z][\w-]*)\*$/))) return { type: 'tagPrefix', text, prefix: m[1].toLowerCase() };
+    if ((m = text.match(/^\[([^\]=\s*]+)\*\]$/))) return { type: 'attrPrefix', text, prefix: m[1].toLowerCase() };
+    if ((m = text.match(/^\.([\w-]+)\*$/))) return { type: 'classTokenPrefix', text, prefix: m[1] };
+    const error = cssError(text);
+    return error ? { text, error } : { type: 'css', text };
+  }
+
+  const toLines = (v) => (Array.isArray(v) ? v : typeof v === 'string' ? v.split('\n') : []).map((s) => String(s));
+  const str = (v, max = LIMITS.text) => (typeof v === 'string' ? v.slice(0, max) : '');
+
+  // A generated component list is untrusted data too: keep only well-formed
+  // entries, so a hand-edited or hostile pack can't smuggle anything through.
+  function cleanComponents(list, where, warnings) {
+    if (list === undefined || list === null) return undefined;
+    if (!Array.isArray(list)) {
+      warnings.push({ ...where, field: 'components', message: 'components must be an array; ignored' });
+      return undefined;
+    }
+    const out = [];
+    let dropped = 0;
+    for (const c of list.slice(0, LIMITS.components)) {
+      const parts = Array.isArray(c?.parts)
+        ? c.parts.slice(0, 10).map((p) => ({
+          tag: typeof p?.tag === 'string' && TAG.test(p.tag) ? p.tag : null,
+          attrs: Array.isArray(p?.attrs) ? p.attrs.filter((a) => typeof a === 'string' && ATTR.test(a)).slice(0, 10) : [],
+        })).filter((p) => p.tag || p.attrs.length)
+        : [];
+      if (!c || !CLASS_NAME.test(c.className || '') || !parts.length) { dropped++; continue; }
+      out.push({
+        kind: c.kind === 'directive' ? 'directive' : 'component',
+        className: c.className,
+        selector: str(c.selector) || c.className,
+        parts,
+        ...(typeof c.file === 'string' ? { file: str(c.file) } : {}),
+      });
+    }
+    if (list.length > LIMITS.components) warnings.push({ ...where, field: 'components', message: `Only the first ${LIMITS.components} components are kept` });
+    if (dropped) warnings.push({ ...where, field: 'components', message: `${dropped} malformed component entr${dropped > 1 ? 'ies' : 'y'} dropped` });
+    return out;
+  }
+
+  // Untrusted input (storage, imported packs) -> a clean config plus problems.
+  // Unknown keys are dropped; nothing here is ever evaluated as code.
+  function validateConfig(input) {
+    const errors = [];
+    const warnings = [];
+    const src = input && typeof input === 'object' ? input : {};
+    const libsIn = Array.isArray(src.libraries) ? src.libraries : [];
+    if (!Array.isArray(src.libraries)) errors.push({ message: 'A pack or config needs a "libraries" array' });
+    if (libsIn.length > LIMITS.libraries) errors.push({ message: `At most ${LIMITS.libraries} libraries` });
+    const seen = new Set();
+    const libraries = libsIn.slice(0, LIMITS.libraries).map((lib, index) => {
+      const l = lib && typeof lib === 'object' ? lib : {};
+      const where = { index, lib: typeof l.name === 'string' && l.name ? l.name : `Library ${index + 1}` };
+      const name = typeof l.name === 'string' ? l.name.trim().slice(0, LIMITS.name) : '';
+      if (!name) errors.push({ ...where, field: 'name', message: 'Name is required' });
+      const id = typeof l.id === 'string' ? l.id : '';
+      if (!SLUG.test(id)) errors.push({ ...where, field: 'id', message: 'Id must be lowercase letters, digits and dashes' });
+      else if (id === 'custom') errors.push({ ...where, field: 'id', message: '"custom" is reserved' });
+      else if (seen.has(id)) errors.push({ ...where, field: 'id', message: `Duplicate id "${id}"` });
+      seen.add(id);
+      const color = typeof l.color === 'string' && HEX.test(l.color) ? l.color.toLowerCase() : null;
+      if (!color) errors.push({ ...where, field: 'color', message: 'Colour must be a hex value like #2563eb' });
+      const out = { id, name, color: color || '#6b7280', enabled: l.enabled !== false, match: [], exclude: [] };
+      if (typeof l.pack === 'string' && l.pack.trim()) out.pack = str(l.pack.trim(), LIMITS.name);
+      if (typeof l.builtAt === 'string') out.builtAt = str(l.builtAt, 40);
+      for (const field of ['match', 'exclude']) {
+        const lines = toLines(l[field]);
+        if (lines.length > LIMITS.lines) errors.push({ ...where, field, message: `At most ${LIMITS.lines} lines` });
+        lines.slice(0, LIMITS.lines).forEach((line, li) => {
+          if (line.length > LIMITS.lineLength) {
+            errors.push({ ...where, field, line: li, message: `Line longer than ${LIMITS.lineLength} characters` });
+            return;
+          }
+          const rule = parseRule(line, field);
+          // Comments are kept so a saved or exported list reads as it was typed.
+          if (!rule) {
+            if (line.trim().startsWith('#')) out[field].push(line.trim());
+            return;
+          }
+          if (rule.error) errors.push({ ...where, field, line: li, text: rule.text, message: rule.error });
+          out[field].push(rule.text);
+        });
+      }
+      const components = cleanComponents(l.components, where, warnings);
+      if (components) out.components = components;
+      return out;
+    });
+    const c = src.custom && typeof src.custom === 'object' ? src.custom : {};
+    const custom = { enabled: c.enabled !== false, color: typeof c.color === 'string' && HEX.test(c.color) ? c.color.toLowerCase() : DEFAULT_CONFIG.custom.color };
+    const pack = typeof src.name === 'string' && src.name.trim() ? str(src.name.trim(), LIMITS.name) : null;
+    return { config: { version: 1, libraries, custom }, pack, errors, warnings };
+  }
+
+  // ---------- compile ----------
+  function indexComponents(entries) {
+    const byTag = new Map();
+    const byAttr = new Map();
+    const byClass = new Map();
+    for (const entry of entries || []) {
+      byClass.set(entry.className, entry);
+      for (const part of entry.parts) {
+        if (part.tag && !part.attrs.length) {
+          if (!byTag.has(part.tag)) byTag.set(part.tag, []);
+          byTag.get(part.tag).push(entry);
+        } else if (part.attrs.length) {
+          const key = part.attrs[0];
+          if (!byAttr.has(key)) byAttr.set(key, []);
+          byAttr.get(key).push({ entry, part });
+        }
+      }
+    }
+    return { byTag, byAttr, byClass };
+  }
+
+  function compileRules(lines, field) {
+    const set = { css: [], tagPrefixes: [], attrPrefixes: [], classTokenPrefixes: [], classExact: new Map(), classPrefixes: [], tokenPrefixes: [] };
+    for (const line of lines) {
+      const r = parseRule(line, field);
+      if (!r || r.error) continue;
+      if (r.type === 'css') set.css.push(r);
+      else if (r.type === 'tagPrefix') set.tagPrefixes.push(r);
+      else if (r.type === 'attrPrefix') set.attrPrefixes.push(r);
+      else if (r.type === 'classTokenPrefix') set.classTokenPrefixes.push(r);
+      else if (r.type === 'class') (r.prefix ? set.classPrefixes.push(r) : set.classExact.set(r.name, r));
+      else if (r.type === 'token') set.tokenPrefixes.push(r.prefix);
+    }
+    // Each line is matched on its own: Chrome auto-closes an unterminated
+    // string, bracket or comment at the end of a selector, so joining lines
+    // into one list would let one typo swallow every line after it.
+    return set;
+  }
+
+  function compile(config) {
+    const libs = config.libraries
+      .filter((l) => l.enabled)
+      .map((l, order) => ({
+        id: l.id, name: l.name, color: l.color, order,
+        match: compileRules(l.match, 'match'),
+        exclude: compileRules(l.exclude, 'exclude'),
+        components: l.components?.length ? indexComponents(l.components) : null,
+        componentCount: l.components?.length || 0,
+      }));
+    return { libs, custom: config.custom };
+  }
+
+  // ---------- match ----------
+  // ctx: { el, tag, attrNames: string[] (lowercased), attrSet: Set, classes: string[], devNames: [{name, component}] }
+  function contextFor(el, dev) {
+    const attrNames = el.getAttributeNames().map((a) => a.toLowerCase());
+    const devNames = [];
+    if (dev?.component) devNames.push({ name: dev.component, component: true });
+    for (const d of dev?.directives || []) if (d && d !== dev?.component) devNames.push({ name: d, component: false });
+    return { el, tag: el.localName, attrNames, attrSet: new Set(attrNames), classes: [...(el.classList || [])], devNames };
+  }
+
+  const tokenName = (token) => token.split(/__|-/)[0] || token;
+
+  function prefixHits(set, ctx, hits) {
+    for (const r of set.tagPrefixes) if (ctx.tag.startsWith(r.prefix)) hits.push({ tier: TIER.prefix, kind: 'component', rule: r.text });
+    for (const r of set.attrPrefixes) if (ctx.attrNames.some((a) => a.startsWith(r.prefix))) hits.push({ tier: TIER.prefix, kind: 'directive', rule: r.text });
+    for (const r of set.classTokenPrefixes) {
+      const token = ctx.classes.find((c) => c.startsWith(r.prefix));
+      if (token) hits.push({ tier: TIER.prefix, kind: 'component', rule: r.text, name: tokenName(token) });
+    }
+  }
+
+  function classHits(set, ctx, hits) {
+    for (const { name, component } of ctx.devNames) {
+      const r = set.classExact.get(name) || set.classPrefixes.find((p) => name.startsWith(p.name));
+      if (r) hits.push({ tier: TIER.class, kind: component ? 'component' : 'directive', rule: r.text, name });
+    }
+  }
+
+  function cssHits(set, ctx, hits) {
+    for (const r of set.css) {
+      let hit = false;
+      try { hit = ctx.el.matches(r.text); } catch { continue; }
+      if (!hit) continue;
+      hits.push({ tier: TIER.exact, kind: BARE_ATTR.test(r.text) ? 'directive' : 'component', rule: r.text });
+      return;
+    }
+  }
+
+  function componentHits(lib, ctx, hits) {
+    const index = lib.components;
+    if (!index) return;
+    const named = new Set();
+    for (const { name, component } of ctx.devNames) {
+      const entry = index.byClass.get(name);
+      if (entry) {
+        named.add(entry);
+        hits.push({ tier: TIER.class, kind: component ? 'component' : entry.kind, rule: COMPONENT_RULE, entry });
+      }
+    }
+    const found = new Set(index.byTag.get(ctx.tag) || []);
+    for (const a of ctx.attrNames) {
+      for (const { entry, part } of index.byAttr.get(a) || []) {
+        if ((!part.tag || part.tag === ctx.tag) && part.attrs.every((x) => ctx.attrSet.has(x))) found.add(entry);
+      }
+    }
+    for (const entry of found) if (!named.has(entry)) hits.push({ tier: TIER.exact, kind: entry.kind, rule: COMPONENT_RULE, entry });
+  }
+
+  function hitsFor(lib, ctx) {
+    const hits = [];
+    classHits(lib.match, ctx, hits);
+    componentHits(lib, ctx, hits);
+    cssHits(lib.match, ctx, hits);
+    prefixHits(lib.match, ctx, hits);
+    return hits;
+  }
+
+  function excluded(lib, ctx) {
+    const hits = [];
+    classHits(lib.exclude, ctx, hits);
+    cssHits(lib.exclude, ctx, hits);
+    prefixHits(lib.exclude, ctx, hits);
+    return hits.length ? hits[0].rule : null;
+  }
+
+  // Strongest first: tier, then component before directive.
+  const rank = (h) => h.tier * 2 + (h.kind === 'component' ? 1 : 0);
+  const byStrength = (a, b) => rank(b) - rank(a);
+
+  globalThis.__CL_RULES__ = { LIMITS, TIER, DEFAULT_CONFIG, parseRule, validateConfig, compile, contextFor, hitsFor, excluded, rank, byStrength };
+})();

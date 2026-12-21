@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+*.zip
+dist/
+
+# Packs hold your organisation's library data. Keep them out of the repo;
+# only the example pack is shared.
+packs/*
+!packs/example/
+
+# Third-party design skill (UI UX Pro Max), installed locally, not vendored.
+.claude/skills/ui-ux-pro-max/

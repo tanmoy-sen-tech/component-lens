@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+  Runs extension/options.html outside Chrome's extension pages, with an
+  in-memory chrome.storage stub. Serve the repo (npm run fixture) and open
+  /test/options.html. window.__store.local shows what Save wrote; add ?quota to
+  make local.set throw so the save error shows, or ?seed to start with the
+  example pack saved.
+-->
+<meta charset="utf-8" />
+<script>
+  (async () => {
+    const store = (window.__store = { local: {} });
+    // ?seed starts with the example pack already saved.
+    if (new URLSearchParams(location.search).has('seed')) {
+      const pack = await (await fetch('../packs/example/example.pack.json')).json();
+      store.local['cl.config'] = { version: 1, libraries: pack.libraries, custom: pack.custom };
+    }
+    const quota = new URLSearchParams(location.search).has('quota');
+    const area = (name) => ({
+      async get(keys) {
+        const out = {};
+        for (const k of [].concat(keys)) if (k in store[name]) out[k] = structuredClone(store[name][k]);
+        return out;
+      },
+      async set(obj) {
+        if (quota) throw new Error('QUOTA_BYTES_PER_ITEM quota exceeded');
+        Object.assign(store[name], structuredClone(obj));
+      },
+      async remove(keys) { for (const k of [].concat(keys)) delete store[name][k]; },
+    });
+    window.chrome = {
+      storage: { local: area('local') },
+      runtime: { openOptionsPage() {} },
+    };
+    const html = await (await fetch('../extension/options.html')).text();
+    document.open();
+    document.write(html.replace('<head>', '<head><base href="../extension/">'));
+    document.close();
+  })();
+</script>

@@ -1,0 +1,184 @@
+# Component Lens
+
+A Chrome extension (Manifest V3) that tells you which component library any
+element on a page comes from, with an optional **page map** of everything on
+the page. You describe your libraries once, by typing selector rules or by
+importing a **pack**, and Component Lens labels every element it finds.
+
+Nothing about any organisation ships in the extension. Your libraries live in
+your browser, and packs are plain JSON files you build and share yourself.
+
+**New here?** [Features and use cases](docs/features-and-use-cases.md) walks
+through every feature and the ways teams use it, from measuring a design-system
+migration to triaging UI bugs.
+
+## Install
+
+From the Chrome Web Store, or from source:
+
+1. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**
+   and pick the `extension` folder of this repo.
+2. Open the extension's options (**Edit libraries…** in the popup) and import a
+   pack or add a library.
+
+## Use
+
+| Feature        | How                                       | What you get                                                                           |
+| -------------- | ----------------------------------------- | -------------------------------------------------------------------------------------- |
+| Hover inspect  | Toolbar popup, or `Alt+Shift+I`           | Library, name, selector, source file, the rule that matched, parent chain, live inputs |
+| Pin            | Click while inspecting; `Esc` to release  | Card stays put; the element is `$lens` in the DevTools console                         |
+| Outline all    | Toolbar popup, or **Outlines** in the map | Every component boxed and labelled in its library colour                               |
+| Page map       | Toolbar popup, or `Alt+Shift+M`           | Counts per library, inventory, component tree, page info, JSON copy                    |
+| Edit libraries | Popup → **Edit libraries…**               | Add, reorder, enable, import and export libraries                                      |
+
+Nothing runs on a page until you click the toolbar button or press a shortcut
+there (`activeTab`). Nothing leaves your machine: see [PRIVACY.md](PRIVACY.md).
+
+## Libraries
+
+A library is a name, a colour and a list of **Match** rules, one per line, with
+optional **Exclude** rules. Saving updates any inspected tab straight away.
+
+| Rule                                              | Matches                                                                   | Strength |
+| ------------------------------------------------- | ------------------------------------------------------------------------- | -------- |
+| `class:AcmeCard` · `class:Acme*`                  | Angular dev-mode component or directive class name                        | 3        |
+| `acme-card` · `button[acme-btn]` · `.shell > nav` | any CSS selector                                                          | 2        |
+| `acme-*`                                          | tag name starts with `acme-`                                              | 1        |
+| `[data-acme-*]`                                   | an attribute name starts with `data-acme-` (a directive)                  | 1        |
+| `.MuiButton*`                                     | a class token starts with `MuiButton` (name: the token up to `-` or `__`) | 1        |
+| `token:--acme-`                                   | counts `--acme-*` custom properties on Page info; never classifies        | n/a      |
+
+A library imported from a pack can also carry a **component list**: every
+selector and class name read from its source. Those match at strength 2 by
+selector, and at 3 by class name in dev builds.
+
+Lines starting with `#` are comments. A CSS line starting with `[` (a bare
+attribute selector) counts as a directive.
+
+**Who wins** when several libraries match one element:
+
+1. the strongest rule (3, then 2, then 1);
+2. then a component beats a directive, so `<button nv-button acmeTooltip>`
+   stays Nova UI and lists Acme under Directives;
+3. then the library higher in the list.
+
+**Exclude** uses the same syntax (no `token:`) and removes that library for
+matching elements. Use it when two libraries ship the same tag: the example
+pack excludes Nova UI inside `lg-page-header`, where Legacy Kit renders its own
+`nv-tabs`. An element two libraries claim equally is flagged ⚠ on the card and
+in the map.
+
+Anything no library claims but that is still an Angular host (a hyphenated tag
+or a `_nghost-*` attribute) shows as **Custom**; switch that off on the options
+page.
+
+## Packs
+
+A pack is one JSON file with one or more libraries, their rules and, if built
+from source, their component lists. Teams build a pack once and share the file
+however they like: a repo, a wiki, a chat message. Component Lens doesn't care
+where it comes from.
+
+**Import pack** or **Paste JSON** on the options page shows what will be added
+or replaced before anything changes. **Export** writes your current libraries
+as a pack. Imports are validated data only: hex colours, slug ids, at most 30
+libraries, 200 rule lines of up to 300 characters each and 5,000 components
+per library. Libraries are stored in `chrome.storage.local`.
+
+### Building a pack from Angular source
+
+Write a `pack.config.json`:
+
+```json
+{
+  "name": "Acme",
+  "libraries": [
+    {
+      "id": "acme",
+      "name": "Acme UI",
+      "color": "#2563eb",
+      "match": ["token:--acme-"],
+      "exclude": [],
+      "source": { "root": "../../../acme-ui", "dirs": ["projects/acme"], "skipFiles": ["demo"], "skipTags": ["app-"] }
+    }
+  ]
+}
+```
+
+Then build it with Node 24:
+
+```bash
+npm run pack -- packs/acme/pack.config.json
+```
+
+It reads every `@Component` and `@Directive` selector, class name and file under
+`source.dirs` and writes `acme.pack.json` next to the config. `source.root` is
+relative to the config file. Leave `source` out for a rules-only library. Tags
+claimed by more than one library are printed so you can settle them with order
+or Exclude.
+
+`packs/` is gitignored except `packs/example/`, so you can keep your own
+organisation's pack configs here without committing them. The example pack
+builds with `npm run pack:example`.
+
+## Limits
+
+- `class:` rules, component-list class names and the card's inputs need an
+  Angular **dev build** (`ng.getComponent`). Production builds fall back to
+  selectors.
+- In production, a directive bound only as a property (`[myTooltip]="x"`)
+  leaves no attribute in the DOM, so selector rules can't see it.
+- React, Vue and other frameworks work with selector, prefix and class-token
+  rules, but there's no name or props detection for them yet.
+- Shadow DOM and iframes are not scanned. Token counts read same-origin
+  stylesheets only.
+
+## Tests
+
+Run `npm run fixture`, then open:
+
+- <http://127.0.0.1:8765/test/fixture.html>: Nova UI, Legacy Kit and custom
+  markup with a mock `ng` API, classified by the example pack. Add `?acme` to
+  put an Acme UI library first and check rule strength, exclude and directive
+  handling. The expected results are in a comment at the top of the file.
+- <http://127.0.0.1:8765/test/options.html>: the options page with an in-memory
+  `chrome.storage`. Add `?quota` to make saving fail.
+- <http://127.0.0.1:8765/test/popup.html>: the toolbar popup with stubbed
+  Chrome APIs and the example pack. Add `?blocked` for a page Chrome won't let
+  it inspect.
+
+On the fixture, `lens({ cmd: 'set', feature: 'map', on: true })` drives the
+extension from the console.
+
+## Design
+
+The UI follows a design system generated with the
+[UI UX Pro Max](https://uupm.cc/#how-it-works) skill:
+[design-system/component-lens/MASTER.md](design-system/component-lens/MASTER.md),
+with extension-specific overrides in
+[pages/extension.md](design-system/component-lens/pages/extension.md) (dark
+theme, no web fonts, library colours untouched, visible focus, reduced motion).
+Read the override file before changing any styles.
+
+To use the skill itself, install it into `.claude/skills/ui-ux-pro-max/` (that
+folder is gitignored) from
+[its repository](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill).
+
+## Publishing
+
+[docs/publishing.md](docs/publishing.md) walks through the whole Chrome Web
+Store process: what the repo already covers, what needs your account, and the
+dashboard values (in [docs/store-listing.md](docs/store-listing.md)).
+
+```bash
+npm run zip
+```
+
+That writes `dist/component-lens.zip` with only the `extension` folder: no
+packs, tests or scripts. `npm run icons` redraws the icons and
+`npm run store-assets` re-renders the screenshots and promo tile with headless
+Chrome.
+
+## License
+
+[MIT](LICENSE)

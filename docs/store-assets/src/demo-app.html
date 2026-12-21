@@ -1,0 +1,140 @@
+<!doctype html>
+<!--
+  A made-up dashboard built from the example pack's libraries (Nova UI, Legacy
+  Kit) plus custom app-* components, for store screenshots. It runs the real
+  extension scripts the same way test/fixture.html does. Rendered by
+  scripts/build-store-assets.mjs with ?demo=outline,pin or ?demo=map,outline.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Orbit · Projects</title>
+    <style>
+      :root { --nv-color-primary: #2563eb; --nv-radius: 8px; --nv-space-2: 8px; --lg-color-brand: #6d28d9; }
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #0f172a; background: #f1f5f9; }
+      app-root { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+      lg-sidebar { display: block; background: #fff; border-right: 1px solid #e2e8f0; padding: 20px 16px; }
+      lg-sidebar .brand { font-weight: 700; font-size: 18px; margin-bottom: 24px; display: flex; gap: 8px; align-items: center; }
+      lg-sidebar .brand i { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, #2563eb, #7c3aed); }
+      lg-nav-item { display: block; padding: 8px 10px; border-radius: 6px; color: #475569; margin-bottom: 2px; }
+      lg-nav-item.active { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+      main { padding: 24px 32px; }
+      lg-page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+      lg-page-header h1 { margin: 0; font-size: 22px; }
+      lg-page-header .meta { display: flex; gap: 8px; align-items: center; }
+      nv-tabs { display: flex; gap: 4px; border-bottom: 1px solid #e2e8f0; margin-bottom: 20px; }
+      [nv-tab-button] { border: 0; background: none; padding: 8px 14px; font: inherit; color: #64748b; border-bottom: 2px solid transparent; }
+      [nv-tab-button].on { color: #1d4ed8; border-color: #2563eb; font-weight: 600; }
+      .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+      nv-card { display: block; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; }
+      nv-card h3 { margin: 0 0 4px; font-size: 13px; color: #64748b; font-weight: 500; }
+      nv-card .num { font-size: 26px; font-weight: 700; }
+      nv-badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-weight: 600; }
+      nv-badge.warn { background: #fef3c7; color: #92400e; }
+      [nv-button] { border: 0; border-radius: 8px; background: #2563eb; color: #fff; padding: 8px 14px; font: 600 13px system-ui; }
+      [nv-button].ghost { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; }
+      [lgButton] { border: 1px solid #c4b5fd; background: #f5f3ff; color: #5b21b6; border-radius: 4px; padding: 6px 12px; font: 600 13px system-ui; }
+      lg-card { display: block; background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 16px; }
+      lg-card h2 { margin: 0 0 12px; font-size: 15px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #f1f5f9; }
+      th { font-size: 12px; color: #64748b; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+      app-activity-feed { display: block; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; }
+      app-activity-feed h2 { margin: 0 0 12px; font-size: 15px; }
+      app-activity-feed p { margin: 0 0 10px; color: #475569; }
+      .two { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+      [lgInput] { border: 1px solid #cbd5e1; border-radius: 4px; padding: 6px 10px; font: inherit; width: 220px; }
+      app-avatar { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #e0e7ff; color: #3730a3; font-weight: 700; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <app-root ng-version="20.1.0">
+      <lg-sidebar>
+        <div class="brand"><i></i>Orbit</div>
+        <lg-nav-item>Overview</lg-nav-item>
+        <lg-nav-item class="active">Projects</lg-nav-item>
+        <lg-nav-item>Reports</lg-nav-item>
+        <lg-nav-item>Team</lg-nav-item>
+        <lg-nav-item>Settings</lg-nav-item>
+      </lg-sidebar>
+      <main>
+        <lg-page-header>
+          <h1>Projects</h1>
+          <div class="meta">
+            <input lgInput placeholder="Search projects" />
+            <button nv-button class="ghost">Export</button>
+            <button nv-button id="save">New project</button>
+            <app-avatar>TS</app-avatar>
+          </div>
+        </lg-page-header>
+        <nv-tabs>
+          <button nv-tab-button class="on">Active</button>
+          <button nv-tab-button>Archived</button>
+          <button nv-tab-button>Templates</button>
+        </nv-tabs>
+        <div class="grid">
+          <nv-card><h3>Open projects</h3><div class="num">24</div><nv-badge>+3 this week</nv-badge></nv-card>
+          <nv-card><h3>Due this week</h3><div class="num">7</div><nv-badge class="warn">2 at risk</nv-badge></nv-card>
+          <nv-card><h3>Team members</h3><div class="num">18</div><a nv-link href="#">Manage team</a></nv-card>
+        </div>
+        <div class="two">
+          <lg-card>
+            <h2>Recent projects</h2>
+            <table>
+              <thead><tr><th>Name</th><th>Owner</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <tr><td>Website refresh</td><td>Priya</td><td><nv-badge>On track</nv-badge></td><td><button lgButton>Open</button></td></tr>
+                <tr><td>Mobile onboarding</td><td>Marco</td><td><nv-badge class="warn">At risk</nv-badge></td><td><button lgButton>Open</button></td></tr>
+                <tr><td>Billing migration</td><td>Aiko</td><td><nv-badge>On track</nv-badge></td><td><button lgButton>Open</button></td></tr>
+                <tr><td>Design tokens v2</td><td>Sam</td><td><nv-badge>On track</nv-badge></td><td><button lgButton>Open</button></td></tr>
+              </tbody>
+            </table>
+          </lg-card>
+          <app-activity-feed>
+            <h2>Activity</h2>
+            <p><b>Priya</b> moved Website refresh to review.</p>
+            <p><b>Marco</b> flagged Mobile onboarding.</p>
+            <p><b>Aiko</b> closed 4 tasks.</p>
+          </app-activity-feed>
+        </div>
+      </main>
+    </app-root>
+
+    <script>
+      // Stand-ins for the extension runtime and Angular's dev-mode API.
+      window.chrome = { runtime: { onMessage: { addListener: (fn) => (window.__lensListener = fn) } } };
+      window.lens = (msg) => new Promise((r) => window.__lensListener(msg, null, r));
+      class NvButtonComponent { constructor() { this.variant = 'primary'; this.size = 'md'; this.disabled = false; } }
+      NvButtonComponent.ɵcmp = { declaredInputs: { variant: 'variant', size: 'size', disabled: 'disabled' } };
+      const instances = new Map([[document.getElementById('save'), new NvButtonComponent()]]);
+      window.ng = { getComponent: (el) => instances.get(el) || null, getDirectives: () => [] };
+    </script>
+    <script src="../../../extension/bridge.js"></script>
+    <script>
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', '../../../packs/example/example.pack.json', false);
+      xhr.send();
+      const pack = JSON.parse(xhr.responseText);
+      // Legacy Kit also owns the sidebar and nav items in this demo app.
+      const libraries = pack.libraries.map((l) => (l.id === 'legacy' ? { ...l, match: [...l.match, 'lg-*'] } : l));
+      globalThis.__CL_CONFIG__ = { version: 1, libraries, custom: pack.custom };
+    </script>
+    <script src="../../../extension/rules.js"></script>
+    <script src="../../../extension/content.js"></script>
+    <script>
+      (async () => {
+        const want = (new URLSearchParams(location.search).get('demo') || '').split(',');
+        for (const feature of ['outline', 'map']) if (want.includes(feature)) await window.lens({ cmd: 'set', feature, on: true });
+        if (want.includes('pin')) {
+          await window.lens({ cmd: 'set', feature: 'hover', on: true });
+          const el = document.getElementById('save');
+          const r = el.getBoundingClientRect();
+          const at = { clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, bubbles: true, composed: true };
+          el.dispatchEvent(new MouseEvent('mousemove', at));
+          el.dispatchEvent(new MouseEvent('click', at));
+        }
+      })();
+    </script>
+  </body>
+</html>

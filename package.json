@@ -1,0 +1,27 @@
+{
+  "name": "component-lens",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chrome extension that shows which component library any element on a page comes from, with a page map.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "pack": "node scripts/build-pack.mjs",
+    "pack:example": "node scripts/build-pack.mjs packs/example/pack.config.json",
+    "fixture": "node scripts/serve.mjs",
+    "icons": "node scripts/build-icons.mjs",
+    "zip": "rm -rf dist && mkdir dist && cd extension && zip -qrX ../dist/component-lens.zip . -x '.*'",
+    "store-assets": "node scripts/build-store-assets.mjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tanmoy-sen-tech/component-lens.git"
+  },
+  "homepage": "https://github.com/tanmoy-sen-tech/component-lens",
+  "bugs": {
+    "url": "https://github.com/tanmoy-sen-tech/component-lens/issues"
+  }
+}

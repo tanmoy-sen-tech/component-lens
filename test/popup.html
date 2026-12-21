@@ -1,0 +1,37 @@
+<!doctype html>
+<!--
+  Runs extension/popup.html outside Chrome with stubbed chrome.* APIs, loaded
+  with the example pack. Serve the repo (npm run fixture) and open
+  /test/popup.html. Add ?blocked to see the "can't inspect this page" state.
+-->
+<meta charset="utf-8" />
+<script>
+  (async () => {
+    const blocked = new URLSearchParams(location.search).has('blocked');
+    const pack = await (await fetch('../packs/example/example.pack.json')).json();
+    const store = { 'cl.config': { version: 1, libraries: pack.libraries, custom: pack.custom } };
+    const state = { hover: false, outline: true, map: false };
+    window.chrome = {
+      tabs: {
+        async query() { return [{ id: 1 }]; },
+        async sendMessage(_id, msg) {
+          if (msg.cmd === 'set') state[msg.feature] = msg.on;
+          return { ...state };
+        },
+      },
+      scripting: {
+        async executeScript() {
+          if (blocked) throw new Error('Cannot access a chrome:// URL');
+          return [{ result: true }];
+        },
+      },
+      storage: { local: { async get(k) { return { [k]: store[k] }; } } },
+      runtime: { openOptionsPage() {} },
+    };
+    window.close = () => {};
+    const html = await (await fetch('../extension/popup.html')).text();
+    document.open();
+    document.write(html.replace('<head>', '<head><base href="../extension/">'));
+    document.close();
+  })();
+</script>

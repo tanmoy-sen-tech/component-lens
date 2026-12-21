@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Component Lens fixture</title>
+    <style>
+      :root { --nv-color-primary: #0d9488; --nv-space-2: 8px; --lg-color-brand: #6d28d9; --acme-space-1: 4px; }
+      body { font: 14px system-ui; margin: 24px; }
+      section { border: 1px solid #ddd; padding: 12px; margin-bottom: 16px; }
+      nv-card, lg-card, app-risk-widget, lg-page-header, nv-tabs, nv-badge, acme-card { display: block; padding: 8px; margin: 6px 0; }
+    </style>
+  </head>
+  <!--
+    Mirrors what a mixed app renders: Angular host tags and attribute selectors.
+    Open as fixture.html (the example pack, packs/example) or fixture.html?acme
+    (the pack plus the Acme UI library below, placed FIRST to show that rule strength beats order).
+
+    Expected classifications           pack           ?acme
+    #save  button[nv-button]           Nova UI        Nova UI
+    #nv-tabs-real / #nv-badge-real     Nova UI ⚠      Nova UI ⚠
+    lg-page-header > nv-tabs/nv-badge  Legacy Kit ⚠   Legacy Kit ⚠ (Nova excluded)
+    lg-card, button[lgButton], lgInput Legacy Kit   Legacy Kit
+    app-risk-widget                    Custom         Custom
+    div[_nghost] #anon-host            Custom         Custom
+    #acme-card  acme-card              Custom         Acme UI    (acme-*, prefix)
+    #acme-grid  div[data-acme-grid]    (none)         Acme UI    ([data-acme-*], directive)
+    #acme-btn   .AcmeBtn-root          (none)         Acme UI    (.AcmeBtn*, name AcmeBtn)
+    #acme-dev   dev class AcmeFancy…   Custom         Acme UI    (class:Acme*, strongest)
+    #acme-legacy in .legacy-shell      Custom         Custom     (Acme excluded)
+    #tier-demo  nv-badge.acme-skin     Nova UI ⚠      Nova UI ⚠  (exact beats Acme prefix)
+    #nv-vs-acme button[nv-button][acmeTooltip]
+                                       Nova UI        Nova UI, Acme listed under Also
+  -->
+  <body>
+    <app-root ng-version="20.1.0" _nghost-ng-c1="">
+      <header><h1>Risk dashboard</h1></header>
+      <main>
+        <section aria-label="Nova area">
+          <h2>Nova UI</h2>
+          <nv-card _nghost-ng-c2="">
+            <button nv-button id="save">Save</button>
+            <a nv-link href="#">Read more</a>
+            <nv-tabs id="nv-tabs-real"><button nv-tab-button>Tab A</button></nv-tabs>
+            <nv-badge id="nv-badge-real">New</nv-badge>
+          </nv-card>
+        </section>
+        <section aria-label="Legacy area">
+          <h2>Legacy Kit</h2>
+          <lg-page-header>
+            <nv-tabs id="lg-tabs-in-header">Header tabs</nv-tabs>
+            <nv-badge>Draft</nv-badge>
+          </lg-page-header>
+          <lg-card><button lgButton>Legacy button</button></lg-card>
+          <input lgInput placeholder="legacy input" />
+        </section>
+        <section aria-label="Custom area">
+          <h2>Custom</h2>
+          <app-risk-widget _nghost-ng-c9="">Team widget <span>plain span</span></app-risk-widget>
+          <div _nghost-ng-c10="" id="anon-host">Host with no custom tag</div>
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" />
+        </section>
+        <section aria-label="Acme area">
+          <h2>Acme UI (user library, ?acme)</h2>
+          <acme-card id="acme-card">Acme card</acme-card>
+          <div data-acme-grid id="acme-grid">Acme grid directive</div>
+          <button class="AcmeBtn-root AcmeBtn-primary" id="acme-btn">Acme button</button>
+          <div _nghost-ng-c11="" id="acme-dev">Acme dev-mode component</div>
+          <div class="legacy-shell"><acme-card id="acme-legacy">Acme card in legacy shell</acme-card></div>
+          <nv-badge class="acme-skin" id="tier-demo">Nova badge with an acme- class</nv-badge>
+          <button nv-button acmeTooltip id="nv-vs-acme">Nova button with Acme tooltip</button>
+        </section>
+      </main>
+    </app-root>
+
+    <script>
+      // Minimal stand-ins for the extension runtime and Angular's dev-mode API.
+      window.chrome = { runtime: { onMessage: { addListener: (fn) => (window.__lensListener = fn) } } };
+      window.lens = (msg) => new Promise((r) => window.__lensListener(msg, null, r));
+      class NvButtonComponent { constructor() { this.variant = 'primary'; this.size = 'md'; this.disabled = false; } }
+      NvButtonComponent.ɵcmp = { declaredInputs: { variant: 'variant', size: 'size', disabled: 'disabled' } };
+      class RiskWidgetComponent { constructor() { this.riskId = 42; this.title = 'Vendor risk'; } }
+      RiskWidgetComponent.ɵcmp = { declaredInputs: { riskId: 'riskId', title: 'title' } };
+      class AcmeFancyCardComponent { constructor() { this.elevated = true; } }
+      AcmeFancyCardComponent.ɵcmp = { declaredInputs: { elevated: 'elevated' } };
+      const instances = new Map([
+        [document.getElementById('save'), new NvButtonComponent()],
+        [document.querySelector('app-risk-widget'), new RiskWidgetComponent()],
+        [document.getElementById('acme-dev'), new AcmeFancyCardComponent()],
+      ]);
+      window.ng = { getComponent: (el) => instances.get(el) || null, getDirectives: () => [] };
+    </script>
+    <script src="../extension/bridge.js"></script>
+    <script>
+      // The example pack, loaded the way the options page would store it.
+      // ?acme adds a user library FIRST on purpose, to show that rule strength
+      // beats list order.
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', '../packs/example/example.pack.json', false);
+      xhr.send();
+      const pack = JSON.parse(xhr.responseText);
+      globalThis.__CL_CONFIG__ = { version: 1, libraries: pack.libraries, custom: pack.custom };
+      if (new URLSearchParams(location.search).has('acme')) {
+        globalThis.__CL_CONFIG__.libraries.unshift({
+          id: 'acme-ui', name: 'Acme UI', color: '#2563eb', enabled: true,
+          match: ['acme-*', '[data-acme-*]', '.AcmeBtn*', '.acme-*', '[acmeTooltip]', 'class:Acme*', 'token:--acme-'],
+          exclude: ['.legacy-shell *'],
+        });
+      }
+    </script>
+    <script src="../extension/rules.js"></script>
+    <script src="../extension/content.js"></script>
+    <script>
+      // ?demo=map,outline,pin turns features on at load, for store screenshots
+      // (scripts/build-store-assets.mjs). pin hovers and pins the Save button.
+      (async () => {
+        const demo = new URLSearchParams(location.search).get('demo');
+        if (!demo) return;
+        const want = demo.split(',');
+        for (const feature of ['outline', 'map', 'hover']) {
+          if (want.includes(feature) || (feature === 'hover' && want.includes('pin'))) {
+            await window.lens({ cmd: 'set', feature, on: true });
+          }
+        }
+        if (want.includes('pin')) {
+          const el = document.getElementById('save');
+          const r = el.getBoundingClientRect();
+          const at = { clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, bubbles: true, composed: true };
+          el.dispatchEvent(new MouseEvent('mousemove', at));
+          el.dispatchEvent(new MouseEvent('mouseover', at));
+          el.dispatchEvent(new MouseEvent('click', at));
+        }
+      })();
+    </script>
+  </body>
+</html>
