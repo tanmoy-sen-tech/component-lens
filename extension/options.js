@@ -64,7 +64,7 @@ function status(text, kind = '') {
 const dirty = () => JSON.stringify(cleaned()) !== JSON.stringify(saved);
 
 // Validates and refreshes messages in place. It never rebuilds the cards, so
-// focus and the next click survive (rebuilding on blur swallowed both).
+// keyboard focus and a click in progress survive.
 function validate() {
   result = RULES.validateConfig(draft);
   const pageErrors = result.errors.filter((m) => m.index === undefined);

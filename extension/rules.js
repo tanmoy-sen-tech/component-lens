@@ -27,8 +27,9 @@
     try {
       document.createDocumentFragment().querySelector(selector);
       return null;
-    } catch (err) {
-      return `Not a valid CSS selector (${err.message.split(':').pop().trim() || 'syntax error'})`;
+    } catch {
+      // The browser's message only repeats the selector, so it adds nothing.
+      return 'Not a valid CSS selector';
     }
   }
 
@@ -37,9 +38,6 @@
     const text = String(raw ?? '').trim();
     if (!text || text.startsWith('#')) return null;
     let m;
-    if (/^registry:/.test(text)) {
-      return { text, error: 'registry: rules are no longer supported: import a pack with a component list instead' };
-    }
     if ((m = text.match(/^token:(.*)$/))) {
       if (field !== 'match') return { text, error: 'token: rules belong in Match, not Exclude' };
       if (!/^--[\w-]*$/.test(m[1])) return { text, error: 'token: needs a custom-property prefix, e.g. token:--acme-' };

@@ -105,7 +105,7 @@
         file: best.entry?.file || null,
         kind: best.kind,
         matchedBy: best.entry ? `${best.rule} → ${best.entry.selector}` : best.rule,
-        // Live directive hits are already listed under directives ("Also: …").
+        // Live directive hits are already listed under Directives on the card.
         alsoMatched: others
           .filter((p) => p.excludedBy || p.best.kind === 'component')
           .map((p) => ({ lib: p.lib.name, rule: p.best.rule, excluded: Boolean(p.excludedBy) })),
