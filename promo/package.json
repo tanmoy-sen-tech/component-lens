@@ -1,0 +1,24 @@
+{
+  "name": "component-lens-promo",
+  "private": true,
+  "description": "Promo video for Component Lens, made with Remotion.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "capture": "node scripts/capture.mjs",
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Promo out/component-lens-promo.mp4",
+    "still": "remotion still src/index.ts Promo out/still.png",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "typescript": "5.9.3"
+  }
+}

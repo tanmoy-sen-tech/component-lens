@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- Loads the demo app with outlines on, then writes every outline box the
+     extension drew (position, label, colour) into #out as JSON.
+     Read by promo/scripts/capture.mjs through Chrome's --dump-dom. -->
+<meta charset="utf-8" />
+<style>html, body { margin: 0; } iframe { width: 1280px; height: 800px; border: 0; display: block; }</style>
+<iframe id="app" src="../../docs/store-assets/src/demo-app.html?demo=outline"></iframe>
+<pre id="out"></pre>
+<script>
+  const app = document.getElementById('app');
+  app.addEventListener('load', () => setTimeout(() => {
+    const doc = app.contentDocument;
+    const shadow = doc.querySelector('cl-lens-root').shadowRoot;
+    const outlines = [...shadow.querySelectorAll('.outline')].map((d) => {
+      const s = d.querySelector('span');
+      return {
+        x: parseFloat(d.style.left), y: parseFloat(d.style.top),
+        w: parseFloat(d.style.width), h: parseFloat(d.style.height),
+        color: d.style.borderColor, label: s.textContent, ink: s.style.color,
+      };
+    });
+    const r = doc.getElementById('save').getBoundingClientRect();
+    const target = { x: r.x, y: r.y, w: r.width, h: r.height };
+    document.getElementById('out').textContent = JSON.stringify({ outlines, target });
+  }, 600));
+</script>

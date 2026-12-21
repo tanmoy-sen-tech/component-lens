@@ -2,6 +2,7 @@ node_modules/
 .DS_Store
 *.zip
 dist/
+promo/out/
 
 # Packs hold your organisation's library data. Keep them out of the repo;
 # only the example pack is shared.
