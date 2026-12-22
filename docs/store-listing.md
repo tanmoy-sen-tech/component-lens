@@ -28,6 +28,7 @@ Describe your libraries once, by typing selector rules (acme-*, [data-acme-*], .
 • Outlines: every component on the page boxed in its library's colour.
 • Page map: counts per library, a sorted inventory, the component tree, headings, landmarks and design tokens, with a JSON export.
 • Ambiguity flags: when two libraries claim the same element, you see both.
+• Only on: limit a library to the sites that use it (acme.com, *.acme.com, localhost:4200), so its rules never misfire elsewhere.
 
 Use it to measure a migration from one design system to another, route UI bugs to the right team, check a build against your design system, or learn how an unfamiliar screen is put together.
 
