@@ -237,7 +237,14 @@
   // table and table-striped but not tablet:grid. Other prefixes match as typed.
   const wordEnd = (token, prefix) => !/^[a-z]+$/.test(prefix) || token.length === prefix.length || /^[^a-z]/.test(token[prefix.length]);
 
-  function bestToken(tokens, prefix) {
+  // A page-builder instance class: et_pb_text_0, et_pb_shop_item_0_0,
+  // et_pb_contact_form_0_tb_footer. Group 1 is the component it numbers.
+  const NUMBERED = /^(.*[A-Za-z])(?:_\d+)+(?:_[a-z]+)*$/;
+  const unnumbered = (t) => t.match(NUMBERED)?.[1];
+
+  // `others` are the element's classes outside the prefix. The result may be a
+  // name that is not itself one of the tokens (et_pb_shop_item from _0_0).
+  function bestToken(tokens, prefix, others = []) {
     const usable = tokens.filter((t) => !namesNothing(t, prefix));
     if (!usable.length) return null;
     if (!dashed(prefix)) {
@@ -248,6 +255,20 @@
     // person wrote; use one only when the element has no readable token.
     const readable = usable.filter((t) => !/(^|-)c-[A-Za-z0-9]{4,}/.test(t.slice(prefix.length)));
     const named = readable.length ? readable : usable;
+    // Page builders number each instance (et_pb_module et_pb_text et_pb_text_0):
+    // the token that has a numbered copy names the component, and a numbered
+    // token on its own names it without the number. Wrapper and style classes
+    // (et_pb_module, et_pb_with_border) are never numbered, so they lose.
+    const indexed = named.filter((t) => tokens.some((o) => o.length > t.length && o.startsWith(t) && /^[-_]\d+(_[a-z]+)*$/.test(o.slice(t.length))));
+    if (indexed.length) return indexed[0];
+    const numbered = named.map(unnumbered).find(Boolean);
+    if (numbered) return numbered;
+    // Add-on modules in an underscore namespace carry only its wrapper classes
+    // and number their own: et_pb_module dipi_carousel_child_0 is dipi_carousel_child.
+    if (prefix.endsWith('_')) {
+      const addon = others.map(unnumbered).find(Boolean);
+      if (addon) return addon;
+    }
     const camel = named.filter((t) => /^[A-Z]/.test(t.slice(prefix.length)));
     const pool = dashed(prefix) && camel.length ? camel : named;
     return pool.find((t) => !tokenName(t, prefix).includes('__')) || pool[0];
@@ -261,8 +282,9 @@
       if (attr) hits.push({ tier: TIER.prefix, kind: 'directive', rule: r.text, name: attr });
     }
     for (const r of set.classTokenPrefixes) {
-      const token = bestToken(ctx.classes.filter((c) => c.startsWith(r.prefix) && wordEnd(c, r.prefix)), r.prefix);
-      if (token) hits.push({ tier: TIER.prefix, kind: 'component', rule: r.text, name: tokenName(token, r.prefix) });
+      const mine = ctx.classes.filter((c) => c.startsWith(r.prefix) && wordEnd(c, r.prefix));
+      const token = mine.length && bestToken(mine, r.prefix, ctx.classes.filter((c) => !c.startsWith(r.prefix)));
+      if (token) hits.push({ tier: TIER.prefix, kind: 'component', rule: r.text, name: token.startsWith(r.prefix) ? tokenName(token, r.prefix) : token });
     }
   }
 
