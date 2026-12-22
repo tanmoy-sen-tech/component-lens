@@ -18,8 +18,9 @@ From the Chrome Web Store, or from source:
 
 1. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**
    and pick the `extension` folder of this repo.
-2. Open the extension's options (**Edit libraries…** in the popup) and import a
-   pack or add a library.
+2. Open the popup on a page. If the page matches one of the built-in presets,
+   **Suggested for this page** offers it: click **Add**. Otherwise open
+   **Edit libraries…** and import a pack, pick a preset or add a library.
 
 ## Use
 
@@ -29,6 +30,7 @@ From the Chrome Web Store, or from source:
 | Pin            | Click while inspecting; `Esc` to release  | Card stays put; the element is `$lens` in the DevTools console                         |
 | Outline all    | Toolbar popup, or **Outlines** in the map | Every component boxed and labelled in its library colour                               |
 | Page map       | Toolbar popup, or `Alt+Shift+M`           | Counts per library, inventory, component tree, page info, JSON copy                    |
+| Suggestions    | Toolbar popup                             | Presets that match the page you're on, with element counts; **Add** saves one          |
 | Edit libraries | Popup → **Edit libraries…**               | Add, reorder, enable, import and export libraries                                      |
 
 Nothing runs on a page until you click the toolbar button or press a shortcut
@@ -88,6 +90,15 @@ Each preset was checked on that library's own live site (listed in
 | CSS frameworks | Bootstrap, Bulma, daisyUI, Foundation, Materialize, Semantic UI / Fomantic UI, UIkit |
 | Design systems | Atlassian Design System, Carbon, Clarity Design (VMware), GitHub Primer React, GOV.UK Frontend, PatternFly, Salesforce Lightning Design System, U.S. Web Design System (USWDS) |
 | CMS and sites | AEM Core Components, Drupal, Webflow, WordPress blocks (Gutenberg) |
+
+When you open the popup, Component Lens also runs every preset you haven't
+added over the page and suggests up to three that match, using the framework
+the page runs (React, Vue or Angular) to tell apart presets that share class
+names, such as Ant Design and Ant Design Vue. Presets built on plain class words
+(Bootstrap, Bulma, daisyUI, Foundation, Materialize, Semantic UI) are only
+suggested when the page also carries a mark only that framework leaves.
+Elements your own libraries already name don't count. Nothing is added until you
+click **Add**.
 
 Tailwind CSS has no preset: its classes are utilities, not components. Pages
 that render components inside iframes or shadow roots are only partly
@@ -175,7 +186,7 @@ For the UI, run `npm run fixture`, then open:
   `chrome.storage`. Add `?quota` to make saving fail.
 - <http://127.0.0.1:8765/test/popup.html>: the toolbar popup with stubbed
   Chrome APIs and the example pack. Add `?blocked` for a page Chrome won't let
-  it inspect.
+  it inspect, or `?empty` to start with no libraries and add a sample suggestion.
 
 On the fixture, `lens({ cmd: 'set', feature: 'map', on: true })` drives the
 extension from the console.

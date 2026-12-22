@@ -31,6 +31,7 @@ Click the extension's toolbar icon to open it.
 | Hover inspect          | Turns the hover card on for this tab                            |
 | Outline all components | Boxes every recognised component on the page                    |
 | Page map               | Opens the side panel with the page inventory                    |
+| Suggested for this page | Up to three presets that match this page, with element counts and top names; **Add** saves one |
 | Legend                 | Your enabled libraries and their colours, in priority order     |
 | Edit libraries…        | Opens the options page                                          |
 
