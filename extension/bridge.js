@@ -1,7 +1,9 @@
 // Runs in the page's MAIN world. The content script cannot see page globals, so
-// it asks this bridge (over synchronous DOM events) for what Angular's dev-mode
-// `ng` debug API knows: real component and directive class names, and inputs.
-// In a production build `ng` is absent and every answer says devMode: false.
+// it asks this bridge (over synchronous DOM events) for real component names:
+// - Angular: the dev-mode `ng` debug API (class names, directives, inputs).
+// - React: the fiber React keeps on each DOM node (component names and props).
+// Angular production builds drop `ng`; React production builds minify names, so
+// only components with an explicit displayName (Radix, many UI kits) survive.
 (() => {
   if (window.__CL_BRIDGE__) return;
   window.__CL_BRIDGE__ = true;
@@ -56,35 +58,99 @@
     };
   }
 
+  // ---------- React ----------
+  // The fiber key is __reactFiber$<random> (React 17+) or __reactInternalInstance$<random>.
+  function fiberOf(el) {
+    // Own keys only: a for-in would walk every inherited DOM property of every node.
+    for (const key of Object.keys(el)) if (key.startsWith('__reactFiber$') || key.startsWith('__reactInternalInstance$')) return el[key];
+    return null;
+  }
+
+  // A minified name (e, Zt, xA) says nothing, so only readable ones count.
+  const READABLE = /^[A-Z][\w$.]{2,}$/;
+  function reactName(type) {
+    if (!type || typeof type === 'string') return null;
+    if (typeof type === 'object') {
+      if (type._context || type.$$typeof === Symbol.for('react.lazy')) return null; // providers, consumers, lazy
+      if (type.displayName) return type.displayName;
+      return reactName(type.render || type.type); // forwardRef, memo
+    }
+    const name = type.displayName || type.name;
+    return name && READABLE.test(name) && /[a-z]/.test(name) ? name : null;
+  }
+
+  // The components whose root DOM node is el, outermost first: climb from the
+  // host fiber while each step is its parent's first child, stopping at the next
+  // DOM element. <Button> -> <ButtonBase> -> <button> gives [Button, ButtonBase].
+  const HOST = new Set([3, 5, 6, 26, 27]); // root, host component, text, hoistables
+  const WRAPPER = /(Provider|Consumer|Context|Boundary)$/;
+  const PLUMBING = /^Primitive\.|Slot(Clone|table)?(\.|$)/;
+  function reactFor(el) {
+    const fiber = fiberOf(el);
+    if (!fiber) return null;
+    const found = [];
+    for (let cur = fiber, p = fiber.return; p && !HOST.has(p.tag) && p.child === cur; cur = p, p = p.return) {
+      const name = reactName(p.type);
+      if (name && found[0]?.name !== name) found.unshift({ name, props: p.memoizedProps });
+    }
+    // Context wrappers render no element of their own; Radix's Slot and Primitive.x
+    // are plumbing under the named part (DialogTrigger), so they never name it.
+    const named = found.filter((f) => !WRAPPER.test(f.name));
+    const main = named.filter((f) => !PLUMBING.test(f.name));
+    return main.length ? main : null;
+  }
+
+  function propsOf(props) {
+    return Object.entries(props || {}).filter(([k]) => k !== 'children').slice(0, 16).map(([name, v]) => {
+      let value;
+      try { value = summarize(v); } catch { value = '‹unreadable›'; }
+      return { name, value };
+    });
+  }
+
+  function reactNames(el) {
+    const found = reactFor(el);
+    if (!found) return null;
+    return {
+      component: found[0].name,
+      directives: found.slice(1).map((f) => f.name),
+      _props: found[0].props,
+    };
+  }
+
+  // Angular first; React only when the page has no dev-mode Angular.
+  const angularOn = () => Boolean(ng()?.getComponent);
+  const namesAny = (el) => (angularOn() ? namesFor(el) : reactNames(el));
+
   const answer = (payload) =>
     document.dispatchEvent(new CustomEvent('cl:answer', { detail: JSON.stringify(payload) }));
 
   // Whole-page scan. Index i matches document.querySelectorAll('*')[i]; the
   // content script runs the same query in the same tick, so the orders agree.
   document.addEventListener('cl:scan', () => {
-    const devMode = Boolean(ng()?.getComponent);
+    const angular = angularOn();
     const items = [];
-    if (devMode) {
-      document.querySelectorAll('*').forEach((el, i) => {
-        const n = namesFor(el);
-        if (n) items.push({ i, component: n.component, directives: n.directives });
-      });
-    }
-    answer({ devMode, items });
+    document.querySelectorAll('*').forEach((el, i) => {
+      const n = angular ? namesFor(el) : reactNames(el);
+      if (n) items.push({ i, component: n.component, directives: n.directives });
+    });
+    answer({ devMode: items.length > 0, framework: angular ? 'angular' : items.length ? 'react' : null, items });
   });
 
   // One element, marked by the content script with data-cl-query.
   document.addEventListener('cl:query', () => {
     const el = document.querySelector('[data-cl-query]');
-    const devMode = Boolean(ng()?.getComponent);
-    if (!el) return answer({ devMode });
-    const n = devMode ? namesFor(el) : null;
+    if (!el) return answer({ devMode: angularOn() });
+    const angular = angularOn();
+    const n = namesAny(el);
     window.$lens = el; // handy in the DevTools console
     answer({
-      devMode,
+      // React has no page-wide switch: an element counts when its own fiber names a component.
+      devMode: angular || Boolean(n),
+      framework: angular ? 'angular' : n ? 'react' : null,
       component: n?.component || null,
       directives: n?.directives || [],
-      inputs: n?._instances.component ? inputsOf(n._instances.component) : [],
+      inputs: angular ? (n?._instances.component ? inputsOf(n._instances.component) : []) : propsOf(n?._props),
     });
   });
 })();

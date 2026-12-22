@@ -122,7 +122,7 @@
         selector: el.localName,
         file: null,
         kind: 'component',
-        matchedBy: dev?.component ? 'Angular dev-mode component' : el.localName.includes('-') ? 'custom element tag' : 'Angular host attribute',
+        matchedBy: dev?.component ? (dev.framework === 'react' ? 'React component name' : 'Angular dev-mode component') : el.localName.includes('-') ? 'custom element tag' : 'Angular host attribute',
         alsoMatched: perLib.map((p) => ({ lib: p.lib.name, rule: p.best.rule, excluded: true })),
         directives: (dev?.directives || []).filter((d) => d !== dev?.component),
         ambiguous: false,
@@ -327,7 +327,7 @@
         ${info.file ? `<dt>File</dt><dd class="mono muted">${esc(info.file)}</dd>` : ''}
         <dt>Matched by</dt><dd><span class="mono">${esc(info.matchedBy)}</span> <span class="muted">· won on ${esc(info.resolvedBy)}</span></dd>
         ${info.alsoMatched.length ? `<dt class="${info.ambiguous ? 'warn' : ''}">Also matched</dt><dd class="${info.ambiguous ? 'warn' : 'muted'}">${info.ambiguous ? '⚠ ' : ''}${info.alsoMatched.map((a) => `${esc(a.lib)} (<span class="mono">${esc(a.rule)}</span>${a.excluded ? ', excluded' : ''})`).join(', ')}</dd>` : ''}
-        ${info.directives.length ? `<dt>Directives</dt><dd class="mono">${info.directives.map(esc).join(', ')}</dd>` : ''}
+        ${info.directives.length ? `<dt>${query.framework === 'react' ? 'Wraps' : 'Directives'}</dt><dd class="mono">${info.directives.map(esc).join(', ')}</dd>` : ''}
         ${chain.length ? `<dt>Inside</dt><dd>${chain.slice(-4).map((c) => `<span class="chain">${dot(c.library)}<span class="mono">${esc(c.name)}</span></span>`).join('<span class="sep" aria-hidden="true">›</span>')}</dd>` : ''}
       </dl>
       ${query.inputs?.length ? `<div class="inputs">${query.inputs.map((i) => `<b>${esc(i.name)}</b><span class="mono">${esc(i.value)}</span>`).join('')}</div>` : ''}
@@ -396,7 +396,7 @@
     const t0 = performance.now();
     const answer = ask('cl:scan');
     const all = document.querySelectorAll('*'); // same order the bridge saw
-    const dev = new Map((answer.items || []).map((it) => [it.i, it]));
+    const dev = new Map((answer.items || []).map((it) => [it.i, { ...it, framework: answer.framework }]));
     const found = [];
     const perLib = (timing = {});
     try {
@@ -409,7 +409,7 @@
     }
     const slowest = Object.entries(perLib).sort((a, b) => b[1] - a[1])[0];
     return {
-      devMode: answer.devMode, found, nodeCount: all.length, ms: Math.round(performance.now() - t0),
+      devMode: answer.devMode, framework: answer.framework || null, found, nodeCount: all.length, ms: Math.round(performance.now() - t0),
       slowest: slowest ? { id: slowest[0], ms: Math.round(slowest[1]) } : null,
     };
   }
@@ -515,7 +515,7 @@
 
   function exportJson(s, info, groups) {
     return JSON.stringify({
-      page: { title: info.title, url: info.url, lang: info.lang, angular: info.ngVersion, devMode: s.devMode, scannedAt: new Date().toISOString(), domNodes: s.nodeCount },
+      page: { title: info.title, url: info.url, lang: info.lang, angular: info.ngVersion, framework: s.framework, devMode: s.devMode, scannedAt: new Date().toISOString(), domNodes: s.nodeCount },
       libraries: LIB_IDS.map((id, order) => ({ id, name: libOf(id).label, order })),
       summary: summarize(s.found),
       components: groups.map((g) => ({ library: g.library, name: g.name, selector: g.selector, matchedBy: g.matchedBy, file: g.file, instances: g.els.length, ambiguous: g.ambiguousCount })),
@@ -571,7 +571,7 @@
         <h3>Page</h3><dl class="info">
           <dt>Title</dt><dd>${esc(info.title)}</dd><dt>URL</dt><dd class="mono">${esc(info.url)}</dd>
           <dt>Language</dt><dd>${esc(info.lang)}</dd>
-          <dt>Angular</dt><dd>${esc(info.ngVersion || 'not detected')} · ${s.devMode ? 'dev mode (class names + inputs)' : 'production (selector matching)'}</dd>
+          <dt>Framework</dt><dd>${s.framework === 'react' ? 'React · component names and props' : `Angular ${esc(info.ngVersion || 'not detected')} · ${s.devMode ? 'dev mode (class names + inputs)' : 'production (selector matching)'}`}</dd>
           <dt>DOM nodes</dt><dd><span class="num">${s.nodeCount}</span> · scanned in <span class="num">${s.ms}</span> ms</dd>
           <dt>Libraries</dt><dd>${COMPILED.libs.map((l) => esc(l.name)).join(' → ') || 'none enabled'}${CONFIG.custom.enabled ? ' → Custom' : ''} <span class="muted">(priority order)</span></dd>
           <dt>Images</dt><dd><span class="num">${info.images}</span>${info.imagesNoAlt ? ` · <b class="warn">${info.imagesNoAlt} without alt</b>` : ''}</dd>

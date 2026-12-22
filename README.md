@@ -41,7 +41,7 @@ optional **Exclude** rules. Saving updates any inspected tab straight away.
 
 | Rule                                              | Matches                                                                   | Strength |
 | ------------------------------------------------- | ------------------------------------------------------------------------- | -------- |
-| `class:AcmeCard` · `class:Acme*`                  | Angular dev-mode component or directive class name                        | 3        |
+| `class:AcmeCard` · `class:Acme*`                  | Angular dev-mode class name, or a React component name                    | 3        |
 | `acme-card` · `button[acme-btn]` · `.shell > nav` | any CSS selector                                                          | 2        |
 | `acme-*`                                          | tag name starts with `acme-`                                              | 1        |
 | `[data-acme-*]`                                   | an attribute name starts with `data-acme-` (a directive)                  | 1        |
@@ -126,9 +126,13 @@ builds with `npm run pack:example`.
 - `class:` rules, component-list class names and the card's inputs need an
   Angular **dev build** (`ng.getComponent`). Production builds fall back to
   selectors.
+- React component names and props come from React's fiber on each element.
+  Dev builds name every component; production builds minify names, so only
+  components with an explicit `displayName` (Radix, shadcn/ui and many UI
+  kits) are named there.
 - In production, a directive bound only as a property (`[myTooltip]="x"`)
   leaves no attribute in the DOM, so selector rules can't see it.
-- React, Vue and other frameworks work with selector, prefix and class-token
+- Vue, Svelte and other frameworks work with selector, prefix and class-token
   rules, but there's no name or props detection for them yet.
 - Shadow DOM and iframes are not scanned. Token counts read same-origin
   stylesheets only.

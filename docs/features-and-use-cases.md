@@ -108,7 +108,7 @@ to scroll to it.
 | Field            | Shows                                                                      |
 | ---------------- | -------------------------------------------------------------------------- |
 | Title, URL, Language | The page's `<title>`, address and `lang`                               |
-| Angular          | Version from `ng-version`, and dev or production mode                      |
+| Framework        | Angular version and dev or production mode, or React with names and props  |
 | DOM nodes        | Element count and scan time                                                |
 | Libraries        | Your enabled libraries in priority order                                   |
 | Images           | Image count, with how many lack an `alt` attribute                         |
@@ -171,7 +171,7 @@ One rule per line in **Match** or **Exclude**.
 
 | Rule               | Example                       | Matches                                                     | Strength |
 | ------------------ | ----------------------------- | ----------------------------------------------------------- | -------- |
-| Class name         | `class:AcmeCard`, `class:Acme*` | Angular dev-mode component or directive class             | 3        |
+| Class name         | `class:AcmeCard`, `class:Acme*` | Angular dev-mode class, or React component name           | 3        |
 | CSS selector       | `acme-card`, `button[acme-btn]` | Anything `element.matches()` accepts                      | 2        |
 | Tag prefix         | `acme-*`                      | Tag name starts with `acme-`                                | 1        |
 | Attribute prefix   | `[data-acme-*]`               | An attribute name starts with `data-acme-` (a directive)    | 1        |

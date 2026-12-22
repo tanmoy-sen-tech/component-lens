@@ -24,14 +24,14 @@ Component Lens tells you which component library every element on a page comes f
 
 Describe your libraries once, by typing selector rules (acme-*, [data-acme-*], .AcmeButton*, any CSS selector) or by importing a pack built from your component source code. Then:
 
-• Hover inspect: the library, component name, selector, source file and the rule that matched, plus live inputs in Angular dev builds.
+• Hover inspect: the library, component name, selector, source file and the rule that matched, plus live inputs in Angular dev builds and props for React components.
 • Outlines: every component on the page boxed in its library's colour.
 • Page map: counts per library, a sorted inventory, the component tree, headings, landmarks and design tokens, with a JSON export.
 • Ambiguity flags: when two libraries claim the same element, you see both.
 
 Use it to measure a migration from one design system to another, route UI bugs to the right team, check a build against your design system, or learn how an unfamiliar screen is put together.
 
-Works with any framework through selector rules, and with Angular dev builds for real class names and input values. Custom elements on any site show up straight away.
+Works with any framework through selector rules, with Angular dev builds for real class names and input values, and with React for component names and props. Custom elements on any site show up straight away.
 
 Private by design: it only runs on a tab after you click it, makes no network requests, and keeps your settings on your computer.
 
@@ -83,8 +83,8 @@ Select **No, I am not using remote code.**
 ### Data usage
 
 Tick **Website content**. Component Lens reads element tags, attributes,
-classes and, in Angular dev builds, component inputs on the active tab when the
-user invokes it. It processes this only in the browser and never transmits it.
+classes, component inputs in Angular dev builds, and React component names and
+props on the active tab when the user invokes it. It processes this only in the browser and never transmits it.
 Leave every other data type unticked.
 
 Then tick all three certifications:
