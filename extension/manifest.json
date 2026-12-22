@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Component Lens",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Hover any element to see which component library it comes from. Define libraries by selector or import a pack. Page map included.",
   "icons": {
     "16": "icons/icon-16.png",
