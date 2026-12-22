@@ -206,25 +206,42 @@
 
   // The component a class token names. BEM modifiers (--x) after the prefix are
   // dropped and BEM elements (__x) kept: cmp-teaser--dark -> cmp-teaser,
-  // cds--btn--primary -> cds--btn, cmp-image__link stays. A prefix without a
-  // trailing dash is a CamelCase convention, so the name ends at the next dash:
-  // MuiButton-colorPrimary -> MuiButton.
+  // cds--btn--primary -> cds--btn, cmp-image__link stays. A CamelCase name ends
+  // at the next dash, whether the prefix itself is CamelCase or a namespace:
+  // MuiButton-colorPrimary -> MuiButton, mantine-Button-root -> mantine-Button.
+  const dashed = (prefix) => /[-_]$/.test(prefix);
   function tokenName(token, prefix) {
     let rest = token.slice(prefix.length).split('--')[0];
-    if (!/[-_]$/.test(prefix)) {
+    if (!dashed(prefix) || /^[A-Z]/.test(rest)) {
       const dash = rest.indexOf('-');
       if (dash >= 0) rest = rest.slice(0, dash);
     }
     return rest ? prefix + rest : token;
   }
 
-  // Of an element's matching class tokens, the one that names its component:
-  // the last "-root" token (MUI lists the outermost component last), else the
-  // first block, else the first BEM element.
+  // A token that cannot name a component: a state or utility after a namespace
+  // (w--current, govuk-!-margin-0, p-0), where the text after the prefix does
+  // not start with a letter.
+  function namesNothing(token, prefix) {
+    const rest = token.slice(prefix.length);
+    return dashed(prefix) ? !/^[A-Za-z]/.test(rest) : /^[^A-Za-z_-]/.test(rest);
+  }
+
+  // Of an element's matching class tokens, the one that names its component.
+  // CamelCase prefix (MUI): the last "-root" token, as MUI lists the outermost
+  // component last. Namespace prefix: a CamelCase component token if there is one
+  // (mantine-Button-root over mantine-focus-auto). Then the first block, then
+  // the first BEM element.
   function bestToken(tokens, prefix) {
-    const roots = tokens.filter((t) => t.endsWith('-root'));
-    if (roots.length) return roots[roots.length - 1];
-    return tokens.find((t) => !tokenName(t, prefix).includes('__')) || tokens[0];
+    const usable = tokens.filter((t) => !namesNothing(t, prefix));
+    if (!usable.length) return null;
+    if (!dashed(prefix)) {
+      const roots = usable.filter((t) => t.endsWith('-root'));
+      if (roots.length) return roots[roots.length - 1];
+    }
+    const camel = usable.filter((t) => /^[A-Z]/.test(t.slice(prefix.length)));
+    const pool = dashed(prefix) && camel.length ? camel : usable;
+    return pool.find((t) => !tokenName(t, prefix).includes('__')) || pool[0];
   }
 
   function prefixHits(set, ctx, hits) {
@@ -235,8 +252,8 @@
       if (attr) hits.push({ tier: TIER.prefix, kind: 'directive', rule: r.text, name: attr });
     }
     for (const r of set.classTokenPrefixes) {
-      const tokens = ctx.classes.filter((c) => c.startsWith(r.prefix));
-      if (tokens.length) hits.push({ tier: TIER.prefix, kind: 'component', rule: r.text, name: tokenName(bestToken(tokens, r.prefix), r.prefix) });
+      const token = bestToken(ctx.classes.filter((c) => c.startsWith(r.prefix)), r.prefix);
+      if (token) hits.push({ tier: TIER.prefix, kind: 'component', rule: r.text, name: tokenName(token, r.prefix) });
     }
   }
 
