@@ -12,6 +12,7 @@ const slug = (s) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/
 let saved = null; // last saved (or default) config
 let draft = null; // what the page is editing
 let result = { errors: [], warnings: [] };
+let changedElsewhere = false; // another tab saved while this page had unsaved edits
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -73,6 +74,7 @@ function validate() {
   $('export').title = result.errors.length ? 'Fix the problems first' : '';
   if (pageErrors.length) status(pageErrors.map((m) => m.message).join(' · '), 'err');
   else if (result.errors.length) status(`${result.errors.length} problem${result.errors.length > 1 ? 's' : ''} to fix before saving`, 'err');
+  else if (dirty() && changedElsewhere) status('Libraries were changed in another tab. Save replaces them with yours; Revert loads them.', 'dirty');
   else if (dirty()) status('Unsaved changes', 'dirty');
   else status('All changes saved');
   for (const list of document.querySelectorAll('ul.msgs[data-field]')) {
@@ -260,6 +262,7 @@ async function save() {
   const message = 'Saved. Open inspected tabs update straight away.';
   saved = clone(config);
   draft = clone(config);
+  changedElsewhere = false;
   render();
   status(message, 'ok');
 }
@@ -391,7 +394,22 @@ $('importApply').addEventListener('click', applyImport);
 $('customOn').addEventListener('change', (e) => { draft.custom.enabled = e.target.checked; validate(); });
 $('customColor').addEventListener('input', (e) => { draft.custom.color = e.target.value; validate(); });
 $('save').addEventListener('click', save);
-$('revert').addEventListener('click', () => { draft = clone(saved); render(); });
+$('revert').addEventListener('click', () => { draft = clone(saved); changedElsewhere = false; render(); });
+
+// The popup (Add on a suggested preset) or another options tab can save too.
+// Without unsaved edits, show the new list; with them, keep the edits and say
+// so, so a later Save can't silently drop what the other tab added.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local' || !changes[CONFIG_KEY] || !saved) return;
+  const incoming = RULES.validateConfig(changes[CONFIG_KEY].newValue || RULES.DEFAULT_CONFIG).config;
+  if (JSON.stringify(incoming) === JSON.stringify(saved)) return; // this page's own save
+  const editing = dirty();
+  saved = incoming;
+  if (editing) { changedElsewhere = true; validate(); return; }
+  draft = clone(incoming);
+  render();
+  status('Updated from another tab', 'ok');
+});
 addEventListener('beforeunload', (e) => { if (dirty()) e.preventDefault(); });
 
 saved = RULES.validateConfig((await readConfig()) || RULES.DEFAULT_CONFIG).config;

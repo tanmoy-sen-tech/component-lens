@@ -16,6 +16,13 @@
       store.local['cl.config'] = { version: 1, libraries: pack.libraries, custom: pack.custom };
     }
     const quota = new URLSearchParams(location.search).has('quota');
+    // storage.onChanged fires for every set, as in Chrome. window.__otherTab(config)
+    // saves the way the popup or a second options tab would.
+    const listeners = [];
+    const changed = (name, obj) => {
+      const changes = Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, { newValue: structuredClone(v) }]));
+      setTimeout(() => listeners.forEach((fn) => fn(changes, name)));
+    };
     const area = (name) => ({
       async get(keys) {
         const out = {};
@@ -25,13 +32,15 @@
       async set(obj) {
         if (quota) throw new Error('QUOTA_BYTES_PER_ITEM quota exceeded');
         Object.assign(store[name], structuredClone(obj));
+        changed(name, obj);
       },
       async remove(keys) { for (const k of [].concat(keys)) delete store[name][k]; },
     });
     window.chrome = {
-      storage: { local: area('local') },
+      storage: { local: area('local'), onChanged: { addListener: (fn) => listeners.push(fn) } },
       runtime: { openOptionsPage() {} },
     };
+    window.__otherTab = (config) => window.chrome.storage.local.set({ 'cl.config': config });
     const html = await (await fetch('../extension/options.html')).text();
     document.open();
     document.write(html.replace('<head>', '<head><base href="../extension/">'));
