@@ -281,7 +281,8 @@
   </style><div id="layer"></div><div id="outlines"></div>`;
   const layer = root.getElementById('layer');
   const outlinesLayer = root.getElementById('outlines');
-  document.documentElement.append(host);
+  // A page mid-way through replacing its document can briefly have no <html>.
+  (document.documentElement || document).append(host);
 
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   // Library names come from user config: always escaped. Colours are validated hex.
