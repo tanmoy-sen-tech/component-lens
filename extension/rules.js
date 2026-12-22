@@ -204,14 +204,39 @@
     return { el, tag: el.localName, attrNames, attrSet: new Set(attrNames), classes: [...(el.classList || [])], devNames };
   }
 
-  const tokenName = (token) => token.split(/__|-/)[0] || token;
+  // The component a class token names. BEM modifiers (--x) after the prefix are
+  // dropped and BEM elements (__x) kept: cmp-teaser--dark -> cmp-teaser,
+  // cds--btn--primary -> cds--btn, cmp-image__link stays. A prefix without a
+  // trailing dash is a CamelCase convention, so the name ends at the next dash:
+  // MuiButton-colorPrimary -> MuiButton.
+  function tokenName(token, prefix) {
+    let rest = token.slice(prefix.length).split('--')[0];
+    if (!/[-_]$/.test(prefix)) {
+      const dash = rest.indexOf('-');
+      if (dash >= 0) rest = rest.slice(0, dash);
+    }
+    return rest ? prefix + rest : token;
+  }
+
+  // Of an element's matching class tokens, the one that names its component:
+  // the last "-root" token (MUI lists the outermost component last), else the
+  // first block, else the first BEM element.
+  function bestToken(tokens, prefix) {
+    const roots = tokens.filter((t) => t.endsWith('-root'));
+    if (roots.length) return roots[roots.length - 1];
+    return tokens.find((t) => !tokenName(t, prefix).includes('__')) || tokens[0];
+  }
 
   function prefixHits(set, ctx, hits) {
     for (const r of set.tagPrefixes) if (ctx.tag.startsWith(r.prefix)) hits.push({ tier: TIER.prefix, kind: 'component', rule: r.text });
-    for (const r of set.attrPrefixes) if (ctx.attrNames.some((a) => a.startsWith(r.prefix))) hits.push({ tier: TIER.prefix, kind: 'directive', rule: r.text });
+    for (const r of set.attrPrefixes) {
+      // Named by the attribute it found: [mat*] on <button mat-flat-button> is mat-flat-button.
+      const attr = ctx.attrNames.find((a) => a.startsWith(r.prefix));
+      if (attr) hits.push({ tier: TIER.prefix, kind: 'directive', rule: r.text, name: attr });
+    }
     for (const r of set.classTokenPrefixes) {
-      const token = ctx.classes.find((c) => c.startsWith(r.prefix));
-      if (token) hits.push({ tier: TIER.prefix, kind: 'component', rule: r.text, name: tokenName(token) });
+      const tokens = ctx.classes.filter((c) => c.startsWith(r.prefix));
+      if (tokens.length) hits.push({ tier: TIER.prefix, kind: 'component', rule: r.text, name: tokenName(bestToken(tokens, r.prefix), r.prefix) });
     }
   }
 
