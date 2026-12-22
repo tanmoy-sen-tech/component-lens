@@ -9,13 +9,14 @@
   const RULES = globalThis.__CL_RULES__;
 
   // ---------- config ----------
-  // LIB: id -> { label, color } for every enabled library, plus custom.
+  // LIB: id -> { label, color } for every enabled library that applies to this
+  // site (see a library's "Only on" list), plus custom.
   let CONFIG, COMPILED, LIB, LIB_IDS;
   function applyConfig(raw) {
     let config, compiled;
     try {
       ({ config } = RULES.validateConfig(raw || RULES.DEFAULT_CONFIG));
-      compiled = RULES.compile(config);
+      compiled = RULES.compile(config, { host: location.host });
     } catch (err) {
       // A broken saved config must never take the inspector down: start empty.
       console.warn('[Component Lens] saved libraries could not be used:', err);
@@ -574,7 +575,7 @@
           <dt>Language</dt><dd>${esc(info.lang)}</dd>
           <dt>Framework</dt><dd>${s.framework === 'react' ? 'React · component names and props' : `Angular ${esc(info.ngVersion || 'not detected')} · ${s.devMode ? 'dev mode (class names + inputs)' : 'production (selector matching)'}`}</dd>
           <dt>DOM nodes</dt><dd><span class="num">${s.nodeCount}</span> · scanned in <span class="num">${s.ms}</span> ms</dd>
-          <dt>Libraries</dt><dd>${COMPILED.libs.map((l) => esc(l.name)).join(' → ') || 'none enabled'}${CONFIG.custom.enabled ? ' → Custom' : ''} <span class="muted">(priority order)</span></dd>
+          <dt>Libraries</dt><dd>${COMPILED.libs.map((l) => esc(l.name)).join(' → ') || 'none enabled'}${CONFIG.custom.enabled ? ' → Custom' : ''} <span class="muted">(priority order)</span>${elsewhere() ? ` <span class="muted">· ${elsewhere()} limited to other sites</span>` : ''}</dd>
           <dt>Images</dt><dd><span class="num">${info.images}</span>${info.imagesNoAlt ? ` · <b class="warn">${info.imagesNoAlt} without alt</b>` : ''}</dd>
           <dt>Forms · iframes</dt><dd><span class="num">${info.forms}</span> · <span class="num">${info.iframes}</span></dd>
           <dt>Tokens on page</dt><dd>${info.tokens.map((t) => `<span class="num">${t.count}</span> ${esc(t.name)} (${t.prefixes.map((p) => `<code>${esc(p)}</code>`).join('/')})`).join(' · ') || 'no token: rules configured'}</dd>
@@ -698,8 +699,12 @@
     if (panel) { lastScan = scan(); renderMap(); }
   });
 
+  // Enabled libraries left out here because they are limited to other sites.
+  const elsewhere = () => CONFIG.libraries.filter((l) => l.enabled && !RULES.appliesTo(l, location.host)).length;
+
   // Presets the user hasn't added that match this page, for the popup. Elements
-  // one of the user's own libraries already names don't count.
+  // one of the user's own libraries already names don't count. A preset added
+  // for other sites only counts as not added, so the popup can offer it here.
   function suggestPresets() {
     if (!globalThis.__CL_SUGGEST__) return { suggestions: [] };
     const t0 = performance.now();
@@ -712,7 +717,7 @@
       elements: all,
       devAt: (i) => dev.get(i) || null,
       frameworks,
-      have: new Set(CONFIG.libraries.map((l) => l.id)),
+      have: new Set(CONFIG.libraries.filter((l) => RULES.appliesTo(l, location.host)).map((l) => l.id)),
       claimed: (el, d) => {
         const info = classify(el, d);
         return Boolean(info && info.library !== 'custom');
@@ -725,7 +730,7 @@
     if (msg.cmd === 'suggest') return void reply(suggestPresets());
     if (msg.cmd === 'set') setFeature(msg.feature, msg.on);
     if (msg.cmd === 'toggle') setFeature(msg.feature, !state[msg.feature]);
-    reply({ ...state });
+    reply({ ...state, host: location.host });
   });
 
   globalThis.__CL__ = { classify, scan, suggestPresets, state, applyConfig, libraries: () => LIB_IDS.map((id) => ({ id, ...libOf(id) })) };

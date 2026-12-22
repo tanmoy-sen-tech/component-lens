@@ -9,7 +9,7 @@
 //   2  exact           any CSS selector, or a selector from the component list
 //   1  prefix          foo-*   [foo*]   .Foo*
 (() => {
-  const LIMITS = { libraries: 30, lines: 200, lineLength: 300, name: 60, components: 5000, text: 300 };
+  const LIMITS = { libraries: 30, lines: 200, lineLength: 300, name: 60, components: 5000, text: 300, sites: 50 };
   const HEX = /^#[0-9a-fA-F]{6}$/;
   const SLUG = /^[a-z0-9-]+$/;
   const TAG = /^[a-z][a-z0-9-]*$/;
@@ -19,6 +19,28 @@
   // A single bare attribute selector ([acmeTooltip], [data-x="y"]) marks a directive.
   const BARE_ATTR = /^(\[[^\]]+\])+$/;
   const COMPONENT_RULE = 'component list';
+
+  // A site a library is limited to: a host, optionally *. for its subdomains and
+  // :port for one port (localhost:4200). No port means any port.
+  const SITE = /^(\*\.)?([a-z0-9-]+\.)*[a-z0-9-]+(:\d{1,5})?$/;
+
+  // "https://App.Acme.com/path" -> "app.acme.com"; anything else is left for SITE to reject.
+  function normalizeSite(raw) {
+    return String(raw ?? '').trim().toLowerCase().replace(/^[a-z][a-z0-9+.-]*:\/\//, '').replace(/[/?#].*$/, '');
+  }
+
+  // host: location.host, such as "app.acme.com" or "localhost:4200".
+  function siteMatches(pattern, host) {
+    const h = String(host || '').toLowerCase();
+    const [pat, port] = pattern.split(':');
+    const [name, hostPort = ''] = h.split(':');
+    if (port !== undefined && port !== hostPort) return false;
+    if (pat.startsWith('*.')) return name === pat.slice(2) || name.endsWith(pat.slice(1));
+    return name === pat;
+  }
+
+  // A library with no sites applies everywhere.
+  const appliesTo = (lib, host) => !lib.sites?.length || lib.sites.some((p) => siteMatches(p, host));
 
   // What a fresh install starts with: no libraries, unclaimed components shown as Custom.
   const DEFAULT_CONFIG = { version: 1, libraries: [], custom: { enabled: true, color: '#ea580c' } };
@@ -132,6 +154,12 @@
           out[field].push(rule.text);
         });
       }
+      if (l.sites !== undefined && l.sites !== null) {
+        const sites = [...new Set(toLines(l.sites).map(normalizeSite).filter(Boolean))];
+        if (sites.length > LIMITS.sites) errors.push({ ...where, field: 'sites', message: `At most ${LIMITS.sites} sites` });
+        for (const site of sites) if (!SITE.test(site)) errors.push({ ...where, field: 'sites', text: site, message: `"${site}" is not a site, e.g. acme.com, *.acme.com or localhost:4200` });
+        if (sites.length) out.sites = sites.slice(0, LIMITS.sites);
+      }
       const components = cleanComponents(l.components, where, warnings);
       if (components) out.components = components;
       return out;
@@ -181,9 +209,11 @@
     return set;
   }
 
-  function compile(config) {
+  // host: the page's location.host; libraries limited to other sites are left
+  // out. Without a host (the popup's suggestions) every enabled library is kept.
+  function compile(config, { host } = {}) {
     const libs = config.libraries
-      .filter((l) => l.enabled)
+      .filter((l) => l.enabled && (host === undefined || appliesTo(l, host)))
       .map((l, order) => ({
         id: l.id, name: l.name, color: l.color, order,
         match: compileRules(l.match, 'match'),
@@ -346,5 +376,5 @@
   const rank = (h) => h.tier * 2 + (h.kind === 'component' ? 1 : 0);
   const byStrength = (a, b) => rank(b) - rank(a);
 
-  globalThis.__CL_RULES__ = { LIMITS, TIER, DEFAULT_CONFIG, parseRule, validateConfig, compile, contextFor, hitsFor, excluded, rank, byStrength };
+  globalThis.__CL_RULES__ = { LIMITS, TIER, DEFAULT_CONFIG, parseRule, validateConfig, siteMatches, appliesTo, compile, contextFor, hitsFor, excluded, rank, byStrength };
 })();
