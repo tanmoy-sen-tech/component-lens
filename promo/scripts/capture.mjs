@@ -35,6 +35,8 @@ const SHOTS = [
   { file: 'app-map.png', url: `${app}?demo=map`, size: [1280, 800] },
   { file: 'popup.png', url: '/test/popup.html', size: [340, 420] },
   { file: 'options.png', url: '/test/options.html?seed', size: [1280, 800] },
+  { file: 'presets.png', url: '/test/options.html?seed&presets', size: [1280, 800] },
+  { file: 'presets-vue.png', url: '/test/options.html?seed&presets=vue', size: [1280, 800] },
 ];
 const FLAGS = ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
   '--force-device-scale-factor=2', '--force-prefers-reduced-motion', '--virtual-time-budget=4000'];

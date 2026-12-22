@@ -31,6 +31,11 @@ export const SCENES = [
     text: 'Add your own libraries with selectors or prefixes, or import a JSON pack built from your source.',
     say: 'Add your own libraries with selectors or prefixes, or import a Jason pack built from your source.',
   },
+  {
+    id: 'presets',
+    text: 'Or start from one of 51 presets for React, Angular, Vue, web components and CSS frameworks, each checked on its own site.',
+    say: 'Or start from one of fifty-one presets for React, Angular, Vue, web components and CSS frameworks, each checked on its own site.',
+  },
   { id: 'outro', text: 'Component Lens is free on the Chrome Web Store and open source on GitHub.' },
 ];
 

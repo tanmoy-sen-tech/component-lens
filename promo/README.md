@@ -37,7 +37,8 @@ example pack, then render again.
 
 - `scripts/capture.mjs` screenshots the sample app with headless Chrome at 2x:
   clean, with the hover card pinned, and with the page map open, plus the toolbar
-  popup and the options page. It also records every outline box the extension
+  popup, the options page and the Presets dialog (as opened, then filtered to
+  Vue). It also records every outline box the extension
   draws (position, label, colour) in `public/outlines.json`.
 - `src/scenes/` animates those captures: the cursor, hover box, camera zooms and
   outline boxes are drawn in React on top of the screenshots, using the same
