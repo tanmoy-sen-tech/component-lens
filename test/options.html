@@ -4,7 +4,7 @@
   in-memory chrome.storage stub. Serve the repo (npm run fixture) and open
   /test/options.html. window.__store.local shows what Save wrote; add ?quota to
   make local.set throw so the save error shows, or ?seed to start with the
-  example pack saved.
+  example pack saved, or ?presets[=filter] to open the Presets dialog.
 -->
 <meta charset="utf-8" />
 <script>
@@ -36,5 +36,20 @@
     document.open();
     document.write(html.replace('<head>', '<head><base href="../extension/">'));
     document.close();
+    // ?presets opens the Presets dialog; ?presets=vue also types "vue" into its filter.
+    const presets = new URLSearchParams(location.search).get('presets');
+    if (presets !== null) {
+      const open = () => {
+        // Wait for options.js to load and wire the button before clicking it.
+        if (document.readyState !== 'complete') return setTimeout(open, 20);
+        document.getElementById('presets').click();
+        if (presets) {
+          const filter = document.getElementById('presetFilter');
+          filter.value = presets;
+          filter.dispatchEvent(new Event('input'));
+        }
+      };
+      open();
+    }
   })();
 </script>
