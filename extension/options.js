@@ -80,7 +80,7 @@ function validate() {
   for (const list of document.querySelectorAll('ul.msgs[data-field]')) {
     list.replaceWith(messagesFor(Number(list.dataset.index), list.dataset.field));
   }
-  for (const area of document.querySelectorAll('textarea[data-field]')) {
+  for (const area of document.querySelectorAll('textarea[data-field], input[data-field]')) {
     const bad = result.errors.some((m) => m.index === Number(area.dataset.index) && m.field === area.dataset.field);
     area.classList.toggle('bad', bad);
     area.setAttribute('aria-invalid', String(bad));
@@ -118,6 +118,34 @@ function rulesField(lib, index, field, label, placeholder) {
   return el('div', { class: 'field' }, el('label', { class: 'f', htmlFor: area.id }, label), area, messagesFor(index, field));
 }
 
+// "Only on" sites: empty means every site. Typed as one line, split on spaces or commas.
+const sitesLabel = (sites) => (!sites?.length ? '' : sites.length === 1 ? `Only on ${sites[0]}` : `Only on ${sites.length} sites`);
+function sitesField(lib, index) {
+  const hasError = result.errors.some((m) => m.index === index && m.field === 'sites');
+  const id = fieldId(index, 'sites');
+  const input = el('input', {
+    type: 'text', id, value: (lib.sites || []).join(', '), spellcheck: false,
+    placeholder: 'Every site. Or limit it: acme.com, *.acme.com, localhost:4200',
+    class: `sites${hasError ? ' bad' : ''}`,
+    'aria-invalid': String(hasError),
+    'aria-describedby': `${msgsId(index, 'sites')} ${id}-note`,
+    'data-index': index,
+    'data-field': 'sites',
+    oninput: (e) => {
+      lib.sites = e.target.value.split(/[\s,]+/).filter(Boolean);
+      const badge = e.target.closest('.card').querySelector('.sites-badge');
+      badge.hidden = !lib.sites.length;
+      badge.textContent = sitesLabel(lib.sites);
+      validate();
+    },
+  });
+  return el('div', { class: 'field only-on' },
+    el('label', { class: 'f', htmlFor: id }, 'Only on'),
+    input,
+    el('span', { class: 'note', id: `${id}-note` }, 'Leave empty to use this library on every site. *.acme.com covers acme.com and its subdomains; a site without a port covers every port.'),
+    messagesFor(index, 'sites'));
+}
+
 function move(index, delta) {
   const to = index + delta;
   if (to < 0 || to >= draft.libraries.length) return;
@@ -147,6 +175,7 @@ function card(lib, index) {
       el('span', { class: 'card-title', title: lib.name }, lib.name || 'Unnamed library'),
       lib.pack ? el('span', { class: 'badge', title: 'Imported from this pack' }, icon('pkg'), lib.pack) : null,
       lib.enabled ? null : el('span', { class: 'badge' }, 'Off'),
+      el('span', { class: 'badge sites-badge', hidden: !lib.sites?.length, title: (lib.sites || []).join(', ') }, sitesLabel(lib.sites)),
       el('span', { class: 'spacer' }),
       el('label', { class: 'switch' }, el('input', { type: 'checkbox', checked: lib.enabled, onchange: (e) => { lib.enabled = e.target.checked; render(); } }), 'Enabled'),
       el('div', { class: 'actions' },
@@ -203,6 +232,7 @@ function card(lib, index) {
         el('input', { type: 'color', id: fieldId(index, 'color'), value: safeColor, 'aria-describedby': msgsId(index, 'color'), onchange: (e) => { lib.color = e.target.value; render(); } })),
     ),
     nameMsgs, idMsgs, colorMsgs,
+    sitesField(lib, index),
     lib.components?.length
       ? el('div', { class: 'components' },
         el('span', { class: 'txt' }, icon('pkg'),

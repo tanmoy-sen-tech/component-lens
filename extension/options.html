@@ -117,7 +117,11 @@
 
       .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
       textarea { display: block; width: 100%; min-height: 128px; font: 12px/1.6 var(--cl-mono); padding: 8px 10px; resize: vertical; }
-      textarea.bad { border-color: var(--cl-danger); }
+      textarea.bad, input.bad { border-color: var(--cl-danger); }
+      .only-on { margin-top: 12px; }
+      .only-on input { font: 13px var(--cl-mono); }
+      .only-on .note { font-size: 12px; color: var(--cl-fg-muted); margin-top: 4px; }
+      .badge[hidden] { display: none; }
 
       .msgs { margin: 0; padding: 0; list-style: none; font-size: 12px; }
       .msgs:not(:empty) { margin-top: 6px; }
