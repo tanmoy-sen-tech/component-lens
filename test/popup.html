@@ -2,9 +2,10 @@
 <!--
   Runs extension/popup.html outside Chrome with stubbed chrome.* APIs, loaded
   with the example pack. Serve the repo (npm run fixture) and open
-  /test/popup.html. Add ?blocked to see the "can't inspect this page" state, or
-  ?empty to start with no libraries. Suggestions are a fixed sample (MUI and
-  Bootstrap); window.__store shows what Add saved.
+  /test/popup.html. Add ?blocked to see the "can't inspect this page" state,
+  ?empty to start with no libraries, or ?limited to start with Bootstrap limited
+  to another site. The page is shop.example.com. Suggestions are a fixed sample
+  (MUI and Bootstrap); window.__store shows what Add saved.
 -->
 <meta charset="utf-8" />
 <script>
@@ -12,7 +13,11 @@
     const blocked = new URLSearchParams(location.search).has('blocked');
     const pack = await (await fetch('../packs/example/example.pack.json')).json();
     const empty = new URLSearchParams(location.search).has('empty');
-    const store = (window.__store = { 'cl.config': { version: 1, libraries: empty ? [] : pack.libraries, custom: pack.custom } });
+    const limited = new URLSearchParams(location.search).has('limited');
+    const host = 'shop.example.com';
+    const bootstrap = { id: 'bootstrap', name: 'Bootstrap', color: '#7952b3', enabled: true, match: ['.btn*'], exclude: [], pack: 'Preset', sites: ['admin.example.com'] };
+    const store = (window.__store = { 'cl.config': { version: 1, libraries: [...(empty ? [] : pack.libraries), ...(limited ? [bootstrap] : [])], custom: pack.custom } });
+    const here = (l) => !l.sites?.length || l.sites.includes(host);
     const suggestions = [
       { id: 'mui', name: 'MUI', group: 'React', color: '#007fff', count: 966, estimated: false, names: ['MuiSvgIcon', 'MuiButton', 'MuiIconButton'], framework: true },
       { id: 'bootstrap', name: 'Bootstrap', group: 'CSS frameworks', color: '#7952b3', count: 4210, estimated: true, names: ['btn', 'dropdown-item', 'form-control'], framework: false },
@@ -20,11 +25,11 @@
     const state = { hover: false, outline: true, map: false };
     window.chrome = {
       tabs: {
-        async query() { return [{ id: 1 }]; },
+        async query() { return [{ id: 1, url: `https://${host}/cart` }]; },
         async sendMessage(_id, msg) {
-          if (msg.cmd === 'suggest') return { suggestions: suggestions.filter((x) => !store['cl.config'].libraries.some((l) => l.id === x.id)) };
+          if (msg.cmd === 'suggest') return { suggestions: suggestions.filter((x) => !store['cl.config'].libraries.some((l) => l.id === x.id && here(l))) };
           if (msg.cmd === 'set') state[msg.feature] = msg.on;
-          return { ...state };
+          return { ...state, host };
         },
       },
       scripting: {
