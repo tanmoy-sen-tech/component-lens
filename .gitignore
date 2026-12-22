@@ -2,7 +2,8 @@ node_modules/
 .DS_Store
 *.zip
 dist/
-promo/out/
+# The promo video and its sources are kept locally, not in the repo.
+promo/
 
 # Packs hold your organisation's library data. Keep them out of the repo;
 # only the example pack is shared.
