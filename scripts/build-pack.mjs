@@ -91,7 +91,9 @@ function collect(source, id) {
       for (const m of text.matchAll(DECORATOR)) {
         // The decorator's metadata runs from "@Component(" to the class it decorates.
         const rest = text.slice(m.index + m[0].length);
-        const cls = rest.match(/\bclass\s+(\w+)/);
+        // The class declaration itself, at the start of a line: a comment inside the
+        // metadata ("adds a class that ...") must not be read as the class name.
+        const cls = rest.match(/^[ \t]*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+(\w+)/m);
         if (!cls) continue;
         const sel = rest.slice(0, cls.index).match(SELECTOR);
         if (!sel) continue; // abstract bases have no selector
