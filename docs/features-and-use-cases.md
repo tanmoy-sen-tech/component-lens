@@ -150,7 +150,7 @@ Extension options**.
 | ↑ ↓                 | Priority order: higher wins when two libraries match equally                         |
 | Duplicate / Delete  | Copy a library as a starting point, or remove it                                     |
 | + Add library       | A new card with the next unused colour                                               |
-| Presets             | Ready-made rules for 51 popular libraries across React, Angular, Vue, web components, CSS frameworks, design systems and CMSs; grouped and searchable, also offered on an empty list |
+| Presets             | Ready-made rules for 48 popular libraries across React, Angular, Vue, web components, CSS frameworks, design systems and CMSs; grouped and searchable, also offered on an empty list |
 | Component list      | How many components a pack read from source, when; **Drop list** removes it          |
 | Export              | Downloads `component-lens-libraries.json`, a pack of your current libraries          |
 | Import pack / Paste JSON | Shows what will be added, replaced or changed in Custom before you apply it     |

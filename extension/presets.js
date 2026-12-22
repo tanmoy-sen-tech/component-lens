@@ -57,8 +57,6 @@
     lib('Web components', 'calcite', 'Esri Calcite', '#007ac2', ['calcite-*'], 'https://developers.arcgis.com/calcite-design-system/components/button/'),
     lib('Web components', 'fluent-wc', 'Fluent UI Web Components', '#0f6cbd', ['fluent-*'], 'https://storybooks.fluentui.dev/web-components/iframe.html?id=components-button-button--docs&viewMode=docs'),
     lib('Web components', 'ionic', 'Ionic', '#3880ff', ['ion-*'], 'https://ionic-docs-demo-v8.vercel.app/?ionic:mode=md'),
-    lib('Web components', 'material-web', 'Material Web', '#6750a4', ['md-*'], 'https://material-web.dev/components/button/'),
-    lib('Web components', 'porsche-design-system', 'Porsche Design System', '#d5001c', ['p-*'], 'https://www.porsche.com/usa/'),
     lib('Web components', 'shoelace', 'Shoelace', '#0284c7', ['sl-*'], 'https://shoelace.style/components/button', ['sl-p-*']),
     lib('Web components', 'spectrum', 'Spectrum Web Components', '#e34850', ['sp-*'], 'https://opensource.adobe.com/spectrum-web-components/components/button/'),
     lib('Web components', 'ui5-webcomponents', 'SAP UI5 Web Components', '#0a6ed1', ['ui5-*'], 'https://sap-samples.github.io/ui5-webcomponents-sample-react/'),
@@ -89,13 +87,6 @@
       '.progress*', '.slider*', '.switch*', '.close-button*', '.input-group*', '.media-object*', '.thumbnail*',
       '.tooltip*',
     ], 'https://get.foundation/sites/docs/kitchen-sink.html'),
-    lib('CSS frameworks', 'materialize', 'Materialize', '#ee6e73', [
-      '.btn*', '.fixed-action-btn*', '.card*', '.collapsible*', '.collection*', '.sidenav*', '.nav-wrapper*',
-      '.brand-logo*', '.dropdown-*', '.table-of-contents*', '.tab*', '.modal*', '.chip*', '.input-field*',
-      '.select-wrapper*', '.file-field*', '.switch*', '.carousel*', '.slider*', '.materialboxed*', '.tooltipped*',
-      '.material-tooltip*', '.badge*', '.pagination*', '.breadcrumb*', '.preloader-wrapper*', '.progress*',
-      '.toast*', '.page-footer*',
-    ], 'https://materializecss.com/cards.html'),
     lib('CSS frameworks', 'semantic-ui', 'Semantic UI / Fomantic UI', '#35bdb2', [
       '.ui',
       '.ui .item, .ui .menu, .ui .column, .ui .row, .ui .line, .ui .paragraph, .ui .header, .ui .content, .ui .title, i.icon',
@@ -142,7 +133,6 @@
     bulma: '.navbar-burger, .columns > .column, .button.is-primary, .button.is-link, .button.is-info, .button.is-success, .title.is-1, .title.is-2, .title.is-3, .title.is-4',
     daisyui: '.bg-base-100, .bg-base-200, .bg-base-300, .text-base-content, .btn-ghost, .btn-neutral, .drawer-toggle, .join-item',
     foundation: '.grid-x, [data-accordion], [data-dropdown-menu], [data-responsive-menu], [data-off-canvas], .top-bar-left',
-    materialize: '.waves-effect, .sidenav-trigger, .btn-floating',
     'semantic-ui': '.ui.button, .ui.menu, .ui.segment, .ui.grid, .ui.container',
   };
 
