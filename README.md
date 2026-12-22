@@ -74,11 +74,24 @@ page.
 
 ## Presets
 
-**Presets** on the options page adds ready-made rules for popular libraries in
-one click: MUI, Ant Design, Chakra UI, Bootstrap, Angular Material, Shoelace,
-Material Web, Spectrum Web Components, Carbon and AEM Core Components. Each
-preset's rules were checked on that library's own production site (listed in
+**Presets** on the options page adds ready-made rules for 51 popular
+libraries in one click, grouped by framework and searchable by name or rule.
+Each preset was checked on that library's own live site (listed in
 `extension/presets.js`), and each goes through the same import preview as a pack.
+
+| Group | Presets |
+|---|---|
+| React | Ant Design, Blueprint, Chakra UI, Fluent UI React v9, Headless UI, HeroUI (NextUI), Mantine, MUI, PrimeReact, Radix Themes |
+| Angular | Angular Material, Kendo UI for Angular, Nebular, NG-ZORRO (Ant Design for Angular), PrimeNG, Taiga UI |
+| Vue | Ant Design Vue, Element Plus, Naive UI, PrimeVue, Quasar, Vuetify |
+| Web components | Esri Calcite, Fluent UI Web Components, Ionic, Material Web, Porsche Design System, SAP UI5 Web Components, Shoelace, Spectrum Web Components, Vaadin, Web Awesome |
+| CSS frameworks | Bootstrap, Bulma, daisyUI, Foundation, Materialize, Semantic UI / Fomantic UI, UIkit |
+| Design systems | Atlassian Design System, Carbon, Clarity Design (VMware), GitHub Primer React, GOV.UK Frontend, PatternFly, Salesforce Lightning Design System, U.S. Web Design System (USWDS) |
+| CMS and sites | AEM Core Components, Drupal, Webflow, WordPress blocks (Gutenberg) |
+
+Tailwind CSS has no preset: its classes are utilities, not components. Pages
+that render components inside iframes or shadow roots are only partly
+scanned.
 
 ## Packs
 

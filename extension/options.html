@@ -105,10 +105,10 @@
       .fields { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto; gap: 12px; margin-top: 12px; }
       .field { display: flex; flex-direction: column; min-width: 0; }
       label.f { display: block; font-size: 12px; font-weight: 600; color: var(--cl-fg-muted); margin-bottom: 4px; }
-      input[type='text'], textarea { font: inherit; color: var(--cl-fg); background: var(--cl-bg); border: 1px solid var(--cl-border-strong); border-radius: 6px; transition: border-color 150ms ease; }
-      input[type='text'] { width: 100%; min-height: 32px; padding: 0 10px; }
-      input[type='text']:hover, textarea:hover { border-color: var(--cl-fg-muted); }
-      input[type='text']:focus-visible, textarea:focus-visible { outline: 2px solid var(--cl-ring); outline-offset: 0; border-color: var(--cl-ring); }
+      input[type='text'], input[type='search'], textarea { font: inherit; color: var(--cl-fg); background: var(--cl-bg); border: 1px solid var(--cl-border-strong); border-radius: 6px; transition: border-color 150ms ease; }
+      input[type='text'], input[type='search'] { width: 100%; min-height: 32px; padding: 0 10px; }
+      input[type='text']:hover, input[type='search']:hover, textarea:hover { border-color: var(--cl-fg-muted); }
+      input[type='text']:focus-visible, input[type='search']:focus-visible, textarea:focus-visible { outline: 2px solid var(--cl-ring); outline-offset: 0; border-color: var(--cl-ring); }
       input.id { font: 13px var(--cl-mono); }
       ::placeholder { color: var(--cl-fg-muted); opacity: 1; }
       input[type='color'] { width: 44px; height: 32px; border: 1px solid var(--cl-border-strong); border-radius: 6px; padding: 3px; background: var(--cl-bg); cursor: pointer; }
@@ -162,6 +162,9 @@
       .presets { list-style: none; margin: 0 0 12px; padding: 0; max-height: 60vh; overflow: auto; border: 1px solid var(--cl-border); border-radius: 8px; }
       .presets li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--cl-border); }
       .presets li:first-child { border-top: 0; }
+      .presets li.group { position: sticky; top: 0; z-index: 1; padding: 6px 12px; background: var(--cl-bg, #0f172a); color: var(--cl-fg-muted); font: 600 11px/1.4 var(--cl-mono); letter-spacing: .06em; text-transform: uppercase; }
+      .presets li.none { color: var(--cl-fg-muted); }
+      #presetFilter { width: 100%; margin-bottom: 10px; }
       .presets .meta { flex: 1; min-width: 0; }
       .presets .meta b { display: block; font: 600 14px/1.4 var(--cl-mono); color: var(--cl-fg); }
       .presets .meta span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--cl-fg-muted); font-size: 12px; }
@@ -290,6 +293,7 @@
     <dialog id="presetDialog" aria-labelledby="presetTitle">
       <h3 id="presetTitle">Presets</h3>
       <p class="sub">Ready-made rules for popular component libraries, each checked on the library's own site. Adding one opens the import preview; nothing changes until you Apply, then Save.</p>
+      <input id="presetFilter" type="search" placeholder="Filter by name, framework or rule" aria-label="Filter presets" />
       <ul id="presetList" class="presets"></ul>
       <div class="row"><button id="presetClose" class="ghost">Close</button></div>
     </dialog>

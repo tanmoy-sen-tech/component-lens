@@ -22,7 +22,7 @@ To change them, edit the manifest, bump `version` and upload again.
 ```text
 Component Lens tells you which component library every element on a page comes from.
 
-Describe your libraries once, by typing selector rules (acme-*, [data-acme-*], .AcmeButton*, any CSS selector) or by importing a pack built from your component source code. Presets cover MUI, Ant Design, Chakra UI, Bootstrap, Angular Material, Shoelace, Material Web, Spectrum Web Components, Carbon and AEM Core Components in one click. Then:
+Describe your libraries once, by typing selector rules (acme-*, [data-acme-*], .AcmeButton*, any CSS selector) or by importing a pack built from your component source code. Presets cover 51 popular libraries in one click, including MUI, Ant Design, Mantine, Angular Material, PrimeNG, Vuetify, Element Plus, Quasar, Bootstrap, Bulma, Shoelace, Ionic, Carbon, Primer, PatternFly, GOV.UK Frontend and WordPress blocks. Then:
 
 • Hover inspect: the library, component name, selector, source file and the rule that matched, plus live inputs in Angular dev builds and props for React components.
 • Outlines: every component on the page boxed in its library's colour.

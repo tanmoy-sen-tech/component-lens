@@ -232,7 +232,10 @@ function render() {
           el('code', {}, 'acme-*'), ' or ', el('code', {}, '.MuiButton*'), '.'),
         el('p', {}, 'To generate a pack from Angular source code, see ', el('code', {}, 'scripts/build-pack.mjs'), ' in the Component Lens repository.'),
         PRESETS.length ? el('p', {}, 'Or start from a preset:') : '',
-        PRESETS.length ? el('div', { class: 'chips' }, ...PRESETS.map((p) => el('button', { onclick: () => choosePreset(p) }, el('span', { class: 'dot', style: `--c:${p.libraries[0].color}` }), p.name))) : '',
+        PRESETS.length ? el('div', { class: 'chips' },
+          ...POPULAR.map((id) => PRESETS.find((p) => p.libraries[0].id === id)).filter(Boolean)
+            .map((p) => el('button', { onclick: () => choosePreset(p) }, el('span', { class: 'dot', style: `--c:${p.libraries[0].color}` }), p.name)),
+          el('button', { class: 'ghost', onclick: openPresets }, `All ${PRESETS.length} presets…`)) : '',
       ),
     ));
   }
@@ -314,15 +317,16 @@ function openImport(text = '') {
 // ---------- presets ----------
 // Built-in one-library packs from presets.js, applied through the import preview.
 const PRESETS = globalThis.__CL_PRESETS__ || [];
+const PRESET_GROUPS = globalThis.__CL_PRESET_GROUPS__ || [];
+// Offered straight away on an empty list; the rest are one click further.
+const POPULAR = ['mui', 'antd', 'angular-material', 'vuetify', 'bootstrap', 'shoelace', 'element-plus', 'primeng'];
 
 function choosePreset(preset) {
   $('presetDialog').close();
   openImport(JSON.stringify({ name: 'Preset', libraries: preset.libraries }, null, 2));
 }
 
-function openPresets() {
-  const have = new Set(draft.libraries.map((l) => l.id));
-  $('presetList').replaceChildren(...PRESETS.map((p) => {
+function presetRow(p, have) {
     const l = p.libraries[0];
     const host = (() => { try { return new URL(p.site).host; } catch { return ''; } })();
     return el('li', {},
@@ -332,8 +336,27 @@ function openPresets() {
         el('span', {}, ...l.match.slice(0, 4).flatMap((r, i) => [i ? ' ' : '', el('code', {}, r)]), l.match.length > 4 ? ` +${l.match.length - 4} more` : ''),
         host ? el('span', {}, `Checked on ${host}`) : ''),
       el('button', { onclick: () => choosePreset(p), 'aria-label': `${have.has(l.id) ? 'Replace' : 'Add'} ${p.name}` }, have.has(l.id) ? 'Replace' : 'Add'));
-  }));
+}
+
+// Grouped by framework; the filter matches a name, a group or a rule.
+function renderPresets() {
+  const have = new Set(draft.libraries.map((l) => l.id));
+  const q = $('presetFilter').value.trim().toLowerCase();
+  const hit = (p) => !q || [p.name, p.group, ...p.libraries[0].match].some((t) => t.toLowerCase().includes(q));
+  const items = [];
+  for (const group of [...PRESET_GROUPS, ...new Set(PRESETS.map((p) => p.group).filter((g) => !PRESET_GROUPS.includes(g)))]) {
+    const list = PRESETS.filter((p) => p.group === group && hit(p));
+    if (!list.length) continue;
+    items.push(el('li', { class: 'group', role: 'presentation' }, `${group} · ${list.length}`), ...list.map((p) => presetRow(p, have)));
+  }
+  $('presetList').replaceChildren(...(items.length ? items : [el('li', { class: 'none' }, 'No preset matches.')]));
+}
+
+function openPresets() {
+  $('presetFilter').value = '';
+  renderPresets();
   $('presetDialog').showModal();
+  $('presetFilter').focus();
 }
 
 // ---------- wire up ----------
@@ -359,6 +382,7 @@ $('importFile').addEventListener('change', async (e) => {
 });
 $('paste').addEventListener('click', () => openImport());
 $('presets').addEventListener('click', openPresets);
+$('presetFilter').addEventListener('input', renderPresets);
 $('presetClose').addEventListener('click', () => $('presetDialog').close());
 $('importText').addEventListener('input', (e) => previewImport(e.target.value));
 $('importCancel').addEventListener('click', () => $('importDialog').close());
