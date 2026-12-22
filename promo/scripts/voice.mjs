@@ -33,8 +33,7 @@ export const SCENES = [
   },
   {
     id: 'presets',
-    text: 'Or start from one of 48 presets for React, Angular, Vue, web components and CSS frameworks, each checked on its own site.',
-    say: 'Or start from one of forty-eight presets for React, Angular, Vue, web components and CSS frameworks, each checked on its own site.',
+    text: 'Or start from a preset for React, Angular, Vue, web components, CSS frameworks or site builders, each checked on its own site.',
   },
   { id: 'outro', text: 'Component Lens is free on the Chrome Web Store and open source on GitHub.' },
 ];

@@ -5,7 +5,7 @@ import { beat, Voice } from '../voice';
 
 export const PRESETS_LENGTH = beat('presets', 180);
 
-/** The Presets dialog: 48 libraries, grouped by framework, then filtered to Vue. */
+/** The Presets dialog, grouped by framework, then filtered to Vue. No count, so new presets need no re-voice. */
 export const Presets: React.FC = () => {
   const frame = useCurrentFrame();
   const enter = ramp(frame, 0, 28);
@@ -19,9 +19,9 @@ export const Presets: React.FC = () => {
     <AbsoluteFill style={{ opacity: 1 - exit }}>
       <Voice id="presets" />
       <Caption
-        kicker="48 presets"
+        kicker="Presets"
         title={'Start from\na preset'}
-        body="React, Angular, Vue, web components, CSS frameworks and design systems, each checked on its own site."
+        body="React, Angular, Vue, web components, CSS frameworks, design systems and site builders, each checked on its own site."
         from={15}
         to={PRESETS_LENGTH - 15}
         top={260}
