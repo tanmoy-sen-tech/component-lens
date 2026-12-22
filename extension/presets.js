@@ -45,7 +45,8 @@
     // Vue
     lib('Vue', 'ant-design-vue', 'Ant Design Vue', '#1677ff', ['.ant-*', '.anticon*'], 'https://antdv.com/components/button'),
     lib('Vue', 'element-plus', 'Element Plus', '#409eff', ['.el-*'], 'https://element-plus.org/en-US/component/button.html'),
-    lib('Vue', 'naive-ui', 'Naive UI', '#18a058', ['.n-*'], 'https://www.naiveui.com/en-US/os-theme/components/button'),
+    // Smart Slider 3 (WordPress) gives its layers hashed n-uc-* classes.
+    lib('Vue', 'naive-ui', 'Naive UI', '#18a058', ['.n-*'], 'https://www.naiveui.com/en-US/os-theme/components/button', ['.n-uc-*']),
     lib('Vue', 'primevue', 'PrimeVue', '#10b981', ['.p-*'], 'https://primevue.org/button/', [':not([data-pc-name],[data-pc-section],.p-icon)']),
     lib('Vue', 'quasar', 'Quasar', '#1976d2', ['.q-*'], 'https://quasar.dev/vue-components/button', [
       ':not([class^="q-"])',
