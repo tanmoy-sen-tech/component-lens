@@ -137,6 +137,21 @@
     answer({ devMode: items.length > 0, framework: angular ? 'angular' : items.length ? 'react' : null, items });
   });
 
+  // Which frameworks run the page, from what each leaves on DOM nodes in
+  // production builds too: React fibers, Vue app and component handles,
+  // Angular's ng-version. Used to pick between presets that share class names.
+  document.addEventListener('cl:detect', () => {
+    const found = { react: false, vue: false, angular: angularOn() || Boolean(document.querySelector('[ng-version]')) };
+    if (document.querySelector('[data-v-app], [data-server-rendered]')) found.vue = true;
+    const els = document.querySelectorAll('*');
+    for (let i = 0; i < els.length && i < 3000 && !(found.react && found.vue); i++) {
+      const el = els[i];
+      if (!found.vue && ('__vue_app__' in el || '__vue__' in el || '__vueParentComponent' in el)) found.vue = true;
+      if (!found.react && Object.keys(el).some((k) => k.startsWith('__reactFiber$') || k.startsWith('__reactContainer$') || k.startsWith('__reactInternalInstance$') || k === '_reactRootContainer')) found.react = true;
+    }
+    answer(found);
+  });
+
   // One element, marked by the content script with data-cl-query.
   document.addEventListener('cl:query', () => {
     const el = document.querySelector('[data-cl-query]');

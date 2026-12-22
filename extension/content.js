@@ -697,11 +697,35 @@
     if (panel) { lastScan = scan(); renderMap(); }
   });
 
+  // Presets the user hasn't added that match this page, for the popup. Elements
+  // one of the user's own libraries already names don't count.
+  function suggestPresets() {
+    if (!globalThis.__CL_SUGGEST__) return { suggestions: [] };
+    const t0 = performance.now();
+    const answer = ask('cl:scan');
+    const frameworks = ask('cl:detect');
+    if (answer.framework) frameworks[answer.framework] = true;
+    const all = document.querySelectorAll('*'); // same order the bridge saw
+    const dev = new Map((answer.items || []).map((it) => [it.i, { ...it, framework: answer.framework }]));
+    const suggestions = globalThis.__CL_SUGGEST__({
+      elements: all,
+      devAt: (i) => dev.get(i) || null,
+      frameworks,
+      have: new Set(CONFIG.libraries.map((l) => l.id)),
+      claimed: (el, d) => {
+        const info = classify(el, d);
+        return Boolean(info && info.library !== 'custom');
+      },
+    });
+    return { suggestions, frameworks, ms: Math.round(performance.now() - t0) };
+  }
+
   chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+    if (msg.cmd === 'suggest') return void reply(suggestPresets());
     if (msg.cmd === 'set') setFeature(msg.feature, msg.on);
     if (msg.cmd === 'toggle') setFeature(msg.feature, !state[msg.feature]);
     reply({ ...state });
   });
 
-  globalThis.__CL__ = { classify, scan, state, applyConfig, libraries: () => LIB_IDS.map((id) => ({ id, ...libOf(id) })) };
+  globalThis.__CL__ = { classify, scan, suggestPresets, state, applyConfig, libraries: () => LIB_IDS.map((id) => ({ id, ...libOf(id) })) };
 })();

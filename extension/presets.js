@@ -134,8 +134,20 @@
     lib('CMS and sites', 'wordpress-blocks', 'WordPress blocks (Gutenberg)', '#3858e9', ['.wp-block-*'], 'https://wordpress.org/news/'),
   ];
 
+  // Presets whose rules use plain words (.button*, .btn*, .card*) match class
+  // names on many sites that don't use them. They are only suggested when the
+  // page also has one of these marks only that framework leaves.
+  const SIGNATURE = {
+    bootstrap: '[data-bs-toggle], [data-bs-target], [data-bs-theme], [data-toggle="collapse"], [data-toggle="dropdown"], [class*="navbar-expand"]',
+    bulma: '.navbar-burger, .columns > .column, .button.is-primary, .button.is-link, .button.is-info, .button.is-success, .title.is-1, .title.is-2, .title.is-3, .title.is-4',
+    daisyui: '.bg-base-100, .bg-base-200, .bg-base-300, .text-base-content, .btn-ghost, .btn-neutral, .drawer-toggle, .join-item',
+    foundation: '.grid-x, [data-accordion], [data-dropdown-menu], [data-responsive-menu], [data-off-canvas], .top-bar-left',
+    materialize: '.waves-effect, .sidenav-trigger, .btn-floating',
+    'semantic-ui': '.ui.button, .ui.menu, .ui.segment, .ui.grid, .ui.container',
+  };
+
   globalThis.__CL_PRESET_GROUPS__ = GROUPS;
   globalThis.__CL_PRESETS__ = presets
     .sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || a.name.localeCompare(b.name))
-    .map(({ site, group, ...library }) => ({ name: library.name, group, site, libraries: [library] }));
+    .map(({ site, group, ...library }) => ({ name: library.name, group, site, signature: SIGNATURE[library.id] || null, libraries: [library] }));
 })();

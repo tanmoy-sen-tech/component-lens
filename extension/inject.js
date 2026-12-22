@@ -24,7 +24,7 @@ export async function ensureInjected(tabId) {
     func: (c) => { globalThis.__CL_CONFIG__ = c; },
     args: [config],
   });
-  await chrome.scripting.executeScript({ target: { tabId }, files: ['rules.js', 'content.js'] });
+  await chrome.scripting.executeScript({ target: { tabId }, files: ['rules.js', 'presets.js', 'suggest.js', 'content.js'] });
 }
 
 export async function send(tabId, message) {
