@@ -232,6 +232,11 @@
   // component last. Namespace prefix: a CamelCase component token if there is one
   // (mantine-Button-root over mantine-focus-auto). Then the first block, then
   // the first BEM element.
+  // A prefix that is a bare lowercase word (.btn*, .table*, .card*) matches the word
+  // itself and its -/_ or CamelCase variants, not a longer word: .table* takes
+  // table and table-striped but not tablet:grid. Other prefixes match as typed.
+  const wordEnd = (token, prefix) => !/^[a-z]+$/.test(prefix) || token.length === prefix.length || /^[^a-z]/.test(token[prefix.length]);
+
   function bestToken(tokens, prefix) {
     const usable = tokens.filter((t) => !namesNothing(t, prefix));
     if (!usable.length) return null;
@@ -252,7 +257,7 @@
       if (attr) hits.push({ tier: TIER.prefix, kind: 'directive', rule: r.text, name: attr });
     }
     for (const r of set.classTokenPrefixes) {
-      const token = bestToken(ctx.classes.filter((c) => c.startsWith(r.prefix)), r.prefix);
+      const token = bestToken(ctx.classes.filter((c) => c.startsWith(r.prefix) && wordEnd(c, r.prefix)), r.prefix);
       if (token) hits.push({ tier: TIER.prefix, kind: 'component', rule: r.text, name: tokenName(token, r.prefix) });
     }
   }
