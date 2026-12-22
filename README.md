@@ -70,6 +70,13 @@ pack excludes Nova UI inside `lg-page-header`, where Legacy Kit renders its own
 `nv-tabs`. An element two libraries claim equally is flagged ⚠ on the card and
 in the map.
 
+**Only on** limits a library to some sites, one per entry, separated by spaces
+or commas: `acme.com`, `*.acme.com` (the domain and its subdomains) or
+`localhost:4200` (one port; a site without a port covers every port). Leave it
+empty and the library applies everywhere. Use it for rules built on plain class
+words, or for two libraries that share a prefix, so neither labels the other's
+sites.
+
 Anything no library claims but that is still an Angular host (a hyphenated tag
 or a `_nghost-*` attribute) shows as **Custom**; switch that off on the options
 page.
@@ -98,7 +105,9 @@ names, such as Ant Design and Ant Design Vue. Presets built on plain class words
 (Bootstrap, Bulma, daisyUI, Foundation, Semantic UI) are only
 suggested when the page also carries a mark only that framework leaves.
 Elements your own libraries already name don't count. Nothing is added until you
-click **Add**.
+click **Add**. A plain-class-word preset added this way is limited to that site;
+on another site where it matches, the popup offers **Also use here**, which adds
+that site to its **Only on** list.
 
 Tailwind CSS has no preset: its classes are utilities, not components. Pages
 that render components inside iframes or shadow roots are only partly
@@ -186,7 +195,8 @@ For the UI, run `npm run fixture`, then open:
   `chrome.storage`. Add `?quota` to make saving fail.
 - <http://127.0.0.1:8765/test/popup.html>: the toolbar popup with stubbed
   Chrome APIs and the example pack. Add `?blocked` for a page Chrome won't let
-  it inspect, or `?empty` to start with no libraries and add a sample suggestion.
+  it inspect, `?empty` to start with no libraries and add a sample suggestion,
+  or `?limited` to start with Bootstrap limited to another site.
 
 On the fixture, `lens({ cmd: 'set', feature: 'map', on: true })` drives the
 extension from the console.

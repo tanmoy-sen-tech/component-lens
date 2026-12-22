@@ -31,8 +31,8 @@ Click the extension's toolbar icon to open it.
 | Hover inspect          | Turns the hover card on for this tab                            |
 | Outline all components | Boxes every recognised component on the page                    |
 | Page map               | Opens the side panel with the page inventory                    |
-| Suggested for this page | Up to three presets that match this page, with element counts and top names; **Add** saves one |
-| Legend                 | Your enabled libraries and their colours, in priority order     |
+| Suggested for this page | Up to three presets that match this page, with element counts and top names; **Add** saves one, **Also use here** extends one limited to other sites |
+| Legend                 | Your enabled libraries for this site and their colours, in priority order |
 | Edit libraries…        | Opens the options page                                          |
 
 The inspector only runs on a tab after you use the popup or a shortcut there.
@@ -145,7 +145,7 @@ Extension options**.
 
 | Control             | What it does                                                                         |
 | ------------------- | ------------------------------------------------------------------------------------ |
-| Library card        | Name, id, colour, Enabled, Match rules, Exclude rules, and the pack it came from     |
+| Library card        | Name, id, colour, Enabled, Only on (sites), Match rules, Exclude rules, and the pack it came from |
 | Id                  | Filled from the name for new libraries; editable                                     |
 | ↑ ↓                 | Priority order: higher wins when two libraries match equally                         |
 | Duplicate / Delete  | Copy a library as a starting point, or remove it                                     |
