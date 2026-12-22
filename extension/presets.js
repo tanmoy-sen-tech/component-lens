@@ -14,7 +14,7 @@
     lib('React', 'chakra', 'Chakra UI', '#319795', ['.chakra-*'], 'https://chakra-ui.com/docs/components/button'),
     lib('React', 'fluent-ui', 'Fluent UI React v9', '#0f6cbd', ['.fui-*'], 'https://react.fluentui.dev/iframe.html?viewMode=docs&id=components-button-button--docs'),
     lib('React', 'headless-ui', 'Headless UI', '#66e3ff', ['*[data-headlessui-state]', '*[id^="headlessui-"]'], 'https://catalyst-demo.tailwindui.com/'),
-    lib('React', 'heroui', 'HeroUI (NextUI)', '#006fee', ['class:HeroUI*', 'class:NextUI*'], 'https://www.heroui.com/docs/components/button'),
+    lib('React', 'heroui', 'HeroUI (NextUI)', '#006fee', ['class:HeroUI*', 'class:NextUI*', '.nextui-*'], 'https://www.heroui.com/docs/components/button'),
     lib('React', 'mantine', 'Mantine', '#339af0', [
       '.mantine-A*', '.mantine-B*', '.mantine-C*', '.mantine-D*', '.mantine-E*', '.mantine-F*', '.mantine-G*',
       '.mantine-H*', '.mantine-J*', '.mantine-K*', '.mantine-L*', '.mantine-M*', '.mantine-N*', '.mantine-O*',
@@ -146,8 +146,13 @@
     'semantic-ui': '.ui.button, .ui.menu, .ui.segment, .ui.grid, .ui.container',
   };
 
+  // Suggestions need a few matching elements before they show. Headless UI
+  // renders unstyled parts, often only one or two on a page, but its
+  // data-headlessui-* marks appear nowhere else, so one is enough.
+  const MIN_MATCHES = { 'headless-ui': 1 };
+
   globalThis.__CL_PRESET_GROUPS__ = GROUPS;
   globalThis.__CL_PRESETS__ = presets
     .sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) || a.name.localeCompare(b.name))
-    .map(({ site, group, ...library }) => ({ name: library.name, group, site, signature: SIGNATURE[library.id] || null, libraries: [library] }));
+    .map(({ site, group, ...library }) => ({ name: library.name, group, site, signature: SIGNATURE[library.id] || null, minMatches: MIN_MATCHES[library.id] || null, libraries: [library] }));
 })();

@@ -10,8 +10,9 @@
   // Presets in these groups only fit pages built with that framework.
   const FRAMEWORK = { React: 'react', Angular: 'angular', Vue: 'vue' };
   const MAX_ELEMENTS = 6000; // bigger pages are sampled evenly
-  const MIN_ELEMENTS = 5; // a preset must claim at least this many elements
+  const MIN_ELEMENTS = 3; // a preset must claim at least this many elements
   const MIN_NAMES = 2; // ...and name at least this many different components
+  // (a preset's own minMatches lowers both, for marks no other library uses)
   const MAX_SUGGESTIONS = 3;
   // A preset whose elements are mostly another, better-ranked preset's is the
   // same library seen twice (Ant Design and Ant Design Vue share .ant-*).
@@ -66,7 +67,10 @@
 
     const ranked = pool
       .map((c) => ({ c, s: stats.get(c), fit: fit(c.preset.group, frameworks) }))
-      .filter(({ s }) => s.count >= MIN_ELEMENTS && s.names.size >= MIN_NAMES)
+      .filter(({ c, s }) => {
+        const min = c.preset.minMatches;
+        return s.count >= (min ?? MIN_ELEMENTS) && s.names.size >= Math.min(min ?? MIN_NAMES, MIN_NAMES);
+      })
       .sort((a, b) => b.fit - a.fit || b.s.count - a.s.count);
     const kept = [];
     for (const r of ranked) {
