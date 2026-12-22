@@ -244,8 +244,12 @@
       const roots = usable.filter((t) => t.endsWith('-root'));
       if (roots.length) return roots[roots.length - 1];
     }
-    const camel = usable.filter((t) => /^[A-Z]/.test(t.slice(prefix.length)));
-    const pool = dashed(prefix) && camel.length ? camel : usable;
+    // Generated CSS-in-JS classes (Stitches: nextui-c-fdHeMm) name nothing a
+    // person wrote; use one only when the element has no readable token.
+    const readable = usable.filter((t) => !/(^|-)c-[A-Za-z0-9]{4,}/.test(t.slice(prefix.length)));
+    const named = readable.length ? readable : usable;
+    const camel = named.filter((t) => /^[A-Z]/.test(t.slice(prefix.length)));
+    const pool = dashed(prefix) && camel.length ? camel : named;
     return pool.find((t) => !tokenName(t, prefix).includes('__')) || pool[0];
   }
 
