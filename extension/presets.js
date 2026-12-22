@@ -121,7 +121,19 @@
     lib('Design systems', 'uswds', 'U.S. Web Design System (USWDS)', '#005ea2', ['.usa-*'], 'https://designsystem.digital.gov/components/button/'),
     // CMS and sites
     lib('CMS and sites', 'aem-core', 'AEM Core Components', '#eb1000', ['.cmp-*'], 'https://wknd.site/us/en.html'),
+    // Divi numbers every section, row, column and module (et_pb_text_0); parts
+    // inside them (et_pb_text_inner) have no number and are left out.
+    lib('CMS and sites', 'divi', 'Divi', '#8f42ec', ['.et_pb_*'], 'https://www.elegantthemes.com/preview/Divi/', [
+      ':not([class*="_0"], [class*="_1"], [class*="_2"], [class*="_3"], [class*="_4"], [class*="_5"], [class*="_6"], [class*="_7"], [class*="_8"], [class*="_9"])',
+      '.et_pb_button_module_wrapper',
+    ]),
     lib('CMS and sites', 'drupal', 'Drupal', '#0678be', ['.block-*', '.paragraph--type--*', '.node--type-*', '.field--name-*', '.view-id-*'], 'https://www.drupal.org/', [':not(html:has(script[data-drupal-selector="drupal-settings-json"]) *)']),
+    // Classic widgets carry elementor-widget-<type>; Elementor 4 atomic widgets
+    // carry e-<type>-base instead (layout ones like e-flexbox-base are left out).
+    lib('CMS and sites', 'elementor', 'Elementor', '#92003b', [
+      '.elementor-widget-*', '.e-heading-base*', '.e-paragraph-base*', '.e-button-base*', '.e-image-base*',
+      '.e-svg-base*', '.e-divider-base*', '.e-youtube-base*', '.e-tabs-base*', '.e-accordion-base*',
+    ], 'https://elementor.com/', ['.elementor-widget-container', '.elementor-widget-wrap']),
     lib('CMS and sites', 'webflow', 'Webflow', '#146ef5', ['.w-*'], 'https://webflow.com/', [':not([data-wf-site] *)', '[class*="w-variant-"]']),
     lib('CMS and sites', 'wordpress-blocks', 'WordPress blocks (Gutenberg)', '#3858e9', ['.wp-block-*'], 'https://wordpress.org/news/'),
   ];

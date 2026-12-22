@@ -76,7 +76,7 @@ page.
 
 ## Presets
 
-**Presets** on the options page adds ready-made rules for 48 popular
+**Presets** on the options page adds ready-made rules for 50 popular
 libraries in one click, grouped by framework and searchable by name or rule.
 Each preset was checked on that library's own live site (listed in
 `extension/presets.js`), and each goes through the same import preview as a pack.
@@ -89,7 +89,7 @@ Each preset was checked on that library's own live site (listed in
 | Web components | Esri Calcite, Fluent UI Web Components, Ionic, SAP UI5 Web Components, Shoelace, Spectrum Web Components, Vaadin, Web Awesome |
 | CSS frameworks | Bootstrap, Bulma, daisyUI, Foundation, Semantic UI / Fomantic UI, UIkit |
 | Design systems | Atlassian Design System, Carbon, Clarity Design (VMware), GitHub Primer React, GOV.UK Frontend, PatternFly, Salesforce Lightning Design System, U.S. Web Design System (USWDS) |
-| CMS and sites | AEM Core Components, Drupal, Webflow, WordPress blocks (Gutenberg) |
+| CMS and sites | AEM Core Components, Divi, Drupal, Elementor, Webflow, WordPress blocks (Gutenberg) |
 
 When you open the popup, Component Lens also runs every preset you haven't
 added over the page and suggests up to three that match, using the framework
