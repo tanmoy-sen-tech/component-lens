@@ -159,6 +159,15 @@
       dialog h3 { margin: 0 0 4px; font: 600 16px/1.4 var(--cl-mono); }
       dialog .sub { margin: 0 0 12px; color: var(--cl-fg-muted); font-size: 13px; }
       dialog textarea { min-height: 200px; }
+      .presets { list-style: none; margin: 0 0 12px; padding: 0; max-height: 60vh; overflow: auto; border: 1px solid var(--cl-border); border-radius: 8px; }
+      .presets li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--cl-border); }
+      .presets li:first-child { border-top: 0; }
+      .presets .meta { flex: 1; min-width: 0; }
+      .presets .meta b { display: block; font: 600 14px/1.4 var(--cl-mono); color: var(--cl-fg); }
+      .presets .meta span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--cl-fg-muted); font-size: 12px; }
+      .presets code { font-size: 12px; }
+      .empty .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+      .empty .chips button { padding: 4px 10px; font-size: 13px; }
       #importPreview { margin-top: 8px; font-size: 13px; }
       #importPreview:empty { display: none; }
       #importPreview > p { margin: 12px 0 4px; color: var(--cl-fg-muted); }
@@ -229,6 +238,10 @@
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
           Add library
         </button>
+        <button id="presets">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg>
+          Presets
+        </button>
         <span class="sep" aria-hidden="true"></span>
         <button id="export">
           <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /><path d="M12 15V3" /></svg>
@@ -249,7 +262,7 @@
       <div class="custom">
         <label class="switch"><input type="checkbox" id="customOn" /> Label other components as <b>Custom</b></label>
         <label class="swatch">Colour <input type="color" id="customColor" /></label>
-        <span class="note">Any Angular host or custom-element tag no library claimed.</span>
+        <span class="note">Any Angular host, custom-element tag or named React component no library claimed.</span>
       </div>
     </main>
 
@@ -274,7 +287,15 @@
       <div class="row"><button id="importCancel" class="ghost">Cancel</button><button id="importApply" class="primary" disabled>Apply</button></div>
     </dialog>
 
+    <dialog id="presetDialog" aria-labelledby="presetTitle">
+      <h3 id="presetTitle">Presets</h3>
+      <p class="sub">Ready-made rules for popular component libraries, each checked on the library's own site. Adding one opens the import preview; nothing changes until you Apply, then Save.</p>
+      <ul id="presetList" class="presets"></ul>
+      <div class="row"><button id="presetClose" class="ghost">Close</button></div>
+    </dialog>
+
     <script src="rules.js"></script>
+    <script src="presets.js"></script>
     <script type="module" src="options.js"></script>
   </body>
 </html>

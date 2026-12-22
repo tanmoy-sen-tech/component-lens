@@ -231,6 +231,8 @@ function render() {
         el('p', {}, 'Import a pack someone shared with you (a .json file), or add a library and type the rules that recognise its components, such as ',
           el('code', {}, 'acme-*'), ' or ', el('code', {}, '.MuiButton*'), '.'),
         el('p', {}, 'To generate a pack from Angular source code, see ', el('code', {}, 'scripts/build-pack.mjs'), ' in the Component Lens repository.'),
+        PRESETS.length ? el('p', {}, 'Or start from a preset:') : '',
+        PRESETS.length ? el('div', { class: 'chips' }, ...PRESETS.map((p) => el('button', { onclick: () => choosePreset(p) }, el('span', { class: 'dot', style: `--c:${p.libraries[0].color}` }), p.name))) : '',
       ),
     ));
   }
@@ -309,6 +311,31 @@ function openImport(text = '') {
   $('importDialog').showModal();
 }
 
+// ---------- presets ----------
+// Built-in one-library packs from presets.js, applied through the import preview.
+const PRESETS = globalThis.__CL_PRESETS__ || [];
+
+function choosePreset(preset) {
+  $('presetDialog').close();
+  openImport(JSON.stringify({ name: 'Preset', libraries: preset.libraries }, null, 2));
+}
+
+function openPresets() {
+  const have = new Set(draft.libraries.map((l) => l.id));
+  $('presetList').replaceChildren(...PRESETS.map((p) => {
+    const l = p.libraries[0];
+    const host = (() => { try { return new URL(p.site).host; } catch { return ''; } })();
+    return el('li', {},
+      el('span', { class: 'dot', style: `--c:${l.color}`, 'aria-hidden': 'true' }),
+      el('div', { class: 'meta' },
+        el('b', {}, p.name),
+        el('span', {}, ...l.match.slice(0, 4).flatMap((r, i) => [i ? ' ' : '', el('code', {}, r)]), l.match.length > 4 ? ` +${l.match.length - 4} more` : ''),
+        host ? el('span', {}, `Checked on ${host}`) : ''),
+      el('button', { onclick: () => choosePreset(p), 'aria-label': `${have.has(l.id) ? 'Replace' : 'Add'} ${p.name}` }, have.has(l.id) ? 'Replace' : 'Add'));
+  }));
+  $('presetDialog').showModal();
+}
+
 // ---------- wire up ----------
 $('add').addEventListener('click', () => {
   const color = PALETTE.find((c) => !draft.libraries.some((l) => l.color === c)) || PALETTE[draft.libraries.length % PALETTE.length];
@@ -331,6 +358,8 @@ $('importFile').addEventListener('change', async (e) => {
   if (file) openImport(await file.text());
 });
 $('paste').addEventListener('click', () => openImport());
+$('presets').addEventListener('click', openPresets);
+$('presetClose').addEventListener('click', () => $('presetDialog').close());
 $('importText').addEventListener('input', (e) => previewImport(e.target.value));
 $('importCancel').addEventListener('click', () => $('importDialog').close());
 $('importApply').addEventListener('click', applyImport);

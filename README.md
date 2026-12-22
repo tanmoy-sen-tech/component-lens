@@ -72,6 +72,14 @@ Anything no library claims but that is still an Angular host (a hyphenated tag
 or a `_nghost-*` attribute) shows as **Custom**; switch that off on the options
 page.
 
+## Presets
+
+**Presets** on the options page adds ready-made rules for popular libraries in
+one click: MUI, Ant Design, Chakra UI, Bootstrap, Angular Material, Shoelace,
+Material Web, Spectrum Web Components, Carbon and AEM Core Components. Each
+preset's rules were checked on that library's own production site (listed in
+`extension/presets.js`), and each goes through the same import preview as a pack.
+
 ## Packs
 
 A pack is one JSON file with one or more libraries, their rules and, if built
