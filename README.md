@@ -288,16 +288,20 @@ folder is gitignored) from
 Store process: what the repo already covers, what needs your account, and the
 dashboard values (in [docs/store-listing.md](docs/store-listing.md)).
 
-After the first manual upload, releases are automated: pushing a `vX.Y.Z` tag
-builds the ZIP, attaches it to a GitHub release and submits it to the store.
-See [docs/releasing.md](docs/releasing.md).
+Each version is uploaded to the store by hand: raise the version, then build
+the ZIP and upload it on the item's **Package** tab in the Developer Dashboard.
 
 ```bash
 npm run zip
 ```
 
 That writes `dist/component-lens.zip` with only the `extension` folder: no
-packs, tests or scripts. `npm run icons` redraws the icons and
+packs, tests or scripts. Pushing a `vX.Y.Z` tag also builds the ZIP and
+attaches it to a GitHub release.
+
+**Planned, not set up yet:** automatic store upload from that tag. The release
+workflow already has the step, but it skips itself until the store API
+secrets exist. [docs/releasing.md](docs/releasing.md) lists the setup. `npm run icons` redraws the icons and
 `npm run store-assets` re-renders the screenshots and promo tile with headless
 Chrome.
 

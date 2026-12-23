@@ -1,5 +1,6 @@
-# Pushing a version tag (vX.Y.Z) builds the extension, attaches the ZIP to a
-# GitHub release and submits it to the Chrome Web Store. See docs/releasing.md.
+# Pushing a version tag (vX.Y.Z) builds the extension and attaches the ZIP to a
+# GitHub release. Submitting it to the Chrome Web Store is planned: that job
+# skips itself until the CWS_* secrets are set up. See docs/releasing.md.
 name: release
 
 on:

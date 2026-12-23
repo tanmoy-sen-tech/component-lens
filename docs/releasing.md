@@ -1,9 +1,16 @@
 # Releasing
 
+> **Status: automatic store upload is planned, not set up.** None of the five `CWS_*`
+> secrets exist yet, so every release so far skipped the store step (the v2.0.0 run
+> ended with "Chrome Web Store upload skipped. Missing secrets"). Until the
+> [one-time setup](#planned-automatic-store-uploads-one-time-setup) is done, upload each
+> version by hand: `npm run zip`, then the item's **Package** tab in the
+> [Developer Dashboard](https://chrome.google.com/webstore/devconsole).
+
 Pushing a version tag runs [`.github/workflows/release.yml`](../.github/workflows/release.yml):
 
 ```
-git tag vX.Y.Z → build (npm run check, zip) → GitHub release with the ZIP → Chrome Web Store upload + submit for review
+git tag vX.Y.Z → build (npm run check, zip) → GitHub release with the ZIP → Chrome Web Store upload + submit (planned: skipped today)
 ```
 
 The store step runs only when the five `CWS_*` secrets below exist. Without them the
@@ -24,7 +31,9 @@ release still builds and attaches the ZIP, and the store job ends with a notice.
 
 4. Watch the **release** run under the repository's Actions tab. The build fails early if
    the tag does not match the manifest version.
-5. The store review result arrives by email and in the Developer Dashboard. Once approved
+5. Until the store secrets exist, upload `dist/component-lens.zip` (from `npm run zip`, or
+   the GitHub release) on the item's **Package** tab and submit it for review.
+6. The store review result arrives by email and in the Developer Dashboard. Once approved
    the version goes live (or waits for you, if you chose staged publishing).
 
 To retry a release, open its run under Actions and choose **Re-run all jobs**. A re-run
@@ -36,7 +45,10 @@ Or run it by hand: Actions → **release** → **Run workflow**, enter the tag. 
 rejects a second upload of the same version. Only tags that contain `release.yml` and
 `scripts/publish-cws.mjs` can be released this way.
 
-## One-time setup for automatic store uploads
+## Planned: automatic store uploads (one-time setup)
+
+Not done yet. Once these steps are complete, tag pushes upload and submit to the store,
+and the status note at the top of this page can go.
 
 The Chrome Web Store API can update an item but cannot create one, so **the first version
 (v1.0.0) is uploaded by hand**: follow [publishing.md](publishing.md) and fill in the
