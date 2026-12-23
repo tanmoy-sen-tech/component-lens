@@ -1,0 +1,17 @@
+# Keeps the SHA-pinned actions in .github/workflows up to date. Dependabot
+# updates the commit SHA and its "# vX.Y.Z" comment together. The project has
+# no npm dependencies, so GitHub Actions is the only ecosystem to watch.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # One pull request per week for all actions, not one per action.
+    groups:
+      github-actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
+    open-pull-requests-limit: 5
