@@ -55,5 +55,7 @@ Load the `extension` folder as an unpacked extension in `chrome://extensions`
 3. Run `npm run check` and try the change on the test pages.
 4. Use [Conventional Commits](https://www.conventionalcommits.org/) for commit
    messages, for example `fix(options): keep focus after reordering`.
+5. The maintainer reviews and approves every pull request before it merges
+   into `main`. Workflows on pull requests from forks wait for approval too.
 
 By contributing, you agree that your work is released under the [MIT License](LICENSE).
