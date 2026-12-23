@@ -191,9 +191,11 @@ selectors match at strength 2, and its class names at 3 in dev builds.
 
 ### Packs
 
-A pack is one JSON file holding one or more libraries: rules, colours and,
-optionally, a component list read from Angular source. Build one with the
-script in this repo and share the file however your team likes.
+A pack is one JSON file holding one or more libraries: rules, optional
+colours and, optionally, a component list read from Angular source. A library
+with no colour keeps the one it already has, or gets an unused one on import.
+Build one with the script in this repo and share the file however your team
+likes.
 
 ```bash
 npm run pack -- packs/acme/pack.config.json

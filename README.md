@@ -122,9 +122,11 @@ where it comes from.
 
 **Import pack** or **Paste JSON** on the options page shows what will be added
 or replaced before anything changes. **Export** writes your current libraries
-as a pack. Imports are validated data only: hex colours, slug ids, at most 30
-libraries, 200 rule lines of up to 300 characters each and 5,000 components
-per library. Libraries are stored in `chrome.storage.local`.
+as a pack. Imports are validated data only: slug ids, at most 30 libraries,
+200 rule lines of up to 300 characters each and 5,000 components per library.
+`color` is optional: a library without a hex colour keeps the one it already
+has here, or gets one no other library uses, which you can change on its card.
+Libraries are stored in `chrome.storage.local`.
 
 ### Building a pack from Angular source
 
