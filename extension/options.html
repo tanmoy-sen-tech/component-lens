@@ -78,6 +78,8 @@
       tr:last-child td { border-bottom: 0; }
       td:first-child { white-space: nowrap; }
       td:last-child { font-family: var(--cl-mono); font-size: 12px; color: var(--cl-fg-muted); white-space: nowrap; }
+      table.support td:last-child { font-family: inherit; font-size: inherit; color: inherit; white-space: normal; }
+      table.support td.no, table.support td.no:last-child { color: var(--cl-fg-muted); }
 
       /* ---------- toolbar ---------- */
       .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
@@ -237,6 +239,28 @@
           </div>
           <p>A library imported from a pack can also carry a <b>component list</b> generated from its source code: every selector and class name, matched as <i>exact</i> (or <i>strongest</i> by class name in dev builds).</p>
           <p>The strongest rule wins, then a component beats a directive, then list order. <strong>Exclude</strong> uses the same syntax (no <code>token:</code>) and removes this library for matching elements. Lines starting with <code>#</code> are comments.</p>
+        </div>
+      </details>
+
+      <details class="help">
+        <summary>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg>
+          Packs and framework support <span class="muted">what works where</span>
+          <svg class="i chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+        </summary>
+        <div class="help-body">
+          <p>Match rules work for every framework. Two extras depend on it: building a pack from source, and reading component names from the page.</p>
+          <div class="table-wrap">
+            <table class="support">
+              <tr><th>Framework</th><th>Match rules</th><th>Pack from source</th><th>Component names</th></tr>
+              <tr><td>Angular</td><td>yes</td><td>yes</td><td>dev builds</td></tr>
+              <tr><td>React</td><td>yes, plus <code>class:</code></td><td class="no">not supported</td><td>dev builds; production only with <code>displayName</code></td></tr>
+              <tr><td>Web Components, Lit, Stencil</td><td>yes, e.g. <code>sl-*</code></td><td class="no">not supported</td><td class="no">not supported</td></tr>
+              <tr><td>Vue, Svelte, others</td><td>yes</td><td class="no">not supported</td><td class="no">not supported</td></tr>
+            </table>
+          </div>
+          <p><b>Pack from source</b> is a Node script in the Component Lens repository on GitHub, not part of this extension. With Node 24 and the library's Angular source on your machine: clone the repository, write a <code>pack.config.json</code>, run <code>npm run pack -- path/to/pack.config.json</code>, then use <b>Import pack</b> here. The README's “Building a pack from Angular source” section walks through each step.</p>
+          <p>For any other framework, write the pack by hand: the same JSON with <code>id</code>, <code>name</code> and <code>match</code> for each library. <code>color</code> is optional. Shadow DOM and iframes are not scanned.</p>
         </div>
       </details>
 
