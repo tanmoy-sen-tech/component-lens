@@ -3,7 +3,6 @@
 import { CONFIG_KEY, readConfig } from './inject.js';
 
 const RULES = globalThis.__CL_RULES__;
-const PALETTE = ['#2563eb', '#db2777', '#16a34a', '#ca8a04', '#0891b2', '#9333ea', '#dc2626', '#4d7c0f'];
 
 const $ = (id) => document.getElementById(id);
 const clone = (v) => JSON.parse(JSON.stringify(v));
@@ -307,7 +306,10 @@ function previewImport(text) {
   if (!text.trim()) return;
   let parsed;
   try { parsed = JSON.parse(text); } catch (err) { box.append(el('p', { class: 'msgs' }, el('span', { class: 'err' }, icon('error'), el('span', {}, `Not valid JSON: ${err.message}`)))); return; }
-  const { config, pack, errors, warnings } = RULES.validateConfig(parsed);
+  // A library the file gives no colour keeps the one it has here, or gets a
+  // palette colour none of the libraries here use.
+  const knownColors = Object.fromEntries(draft.libraries.map((l) => [l.id, l.color]));
+  const { config, pack, errors, warnings } = RULES.validateConfig(parsed, { knownColors });
   // Libraries remember which pack they came from, shown as a badge on the card.
   if (pack) config.libraries.forEach((l) => { l.pack = l.pack || pack; });
   const list = el('ul', { class: 'msgs' });
@@ -394,7 +396,7 @@ function openPresets() {
 
 // ---------- wire up ----------
 $('add').addEventListener('click', () => {
-  const color = PALETTE.find((c) => !draft.libraries.some((l) => l.color === c)) || PALETTE[draft.libraries.length % PALETTE.length];
+  const color = RULES.pickColor(draft.libraries.map((l) => l.color));
   draft.libraries.push({ id: uniqueId('new-library'), name: 'New library', color, enabled: true, match: [], exclude: [], _autoId: true });
   render();
   document.querySelector('.card:last-of-type input[type=text]')?.select();
