@@ -45,6 +45,17 @@
   // What a fresh install starts with: no libraries, unclaimed components shown as Custom.
   const DEFAULT_CONFIG = { version: 1, libraries: [], custom: { enabled: true, color: '#ea580c' } };
 
+  // Colours handed to a library that has none (a new card, or a pack without colours).
+  const PALETTE = ['#2563eb', '#db2777', '#16a34a', '#ca8a04', '#0891b2', '#9333ea', '#dc2626', '#4d7c0f'];
+
+  // The first palette colour not in `used`; once all are taken, the least used one.
+  function pickColor(used) {
+    const free = PALETTE.find((c) => !used.includes(c));
+    if (free) return free;
+    const count = (c) => used.filter((u) => u === c).length;
+    return PALETTE.reduce((best, c) => (count(c) < count(best) ? c : best));
+  }
+
   function cssError(selector) {
     try {
       document.createDocumentFragment().querySelector(selector);
@@ -113,7 +124,10 @@
 
   // Untrusted input (storage, imported packs) -> a clean config plus problems.
   // Unknown keys are dropped; nothing here is ever evaluated as code.
-  function validateConfig(input) {
+  // Colour is optional: a library without one gets its colour from
+  // options.knownColors (id -> hex, e.g. the libraries already saved) or else
+  // a palette colour that no other library uses yet.
+  function validateConfig(input, options = {}) {
     const errors = [];
     const warnings = [];
     const src = input && typeof input === 'object' ? input : {};
@@ -132,8 +146,9 @@
       else if (seen.has(id)) errors.push({ ...where, field: 'id', message: `Duplicate id "${id}"` });
       seen.add(id);
       const color = typeof l.color === 'string' && HEX.test(l.color) ? l.color.toLowerCase() : null;
-      if (!color) errors.push({ ...where, field: 'color', message: 'Colour must be a hex value like #2563eb' });
-      const out = { id, name, color: color || '#6b7280', enabled: l.enabled !== false, match: [], exclude: [] };
+      const hasColor = l.color !== undefined && l.color !== null && l.color !== '';
+      if (hasColor && !color) warnings.push({ ...where, field: 'color', message: `"${String(l.color).slice(0, 20)}" is not a hex colour like #2563eb, so one was picked` });
+      const out = { id, name, color, enabled: l.enabled !== false, match: [], exclude: [] };
       if (typeof l.pack === 'string' && l.pack.trim()) out.pack = str(l.pack.trim(), LIMITS.name);
       if (typeof l.builtAt === 'string') out.builtAt = str(l.builtAt, 40);
       for (const field of ['match', 'exclude']) {
@@ -164,6 +179,15 @@
       if (components) out.components = components;
       return out;
     });
+    // Second pass, so a picked colour avoids every colour the input sets itself.
+    const known = options.knownColors || {};
+    const knownColor = (id) => (Object.hasOwn(known, id) && HEX.test(known[id]) ? known[id].toLowerCase() : null);
+    const used = [...Object.values(known).filter((c) => HEX.test(c)).map((c) => c.toLowerCase()), ...libraries.map((l) => l.color).filter(Boolean)];
+    for (const lib of libraries) {
+      if (lib.color) continue;
+      lib.color = knownColor(lib.id) || pickColor(used);
+      used.push(lib.color);
+    }
     const c = src.custom && typeof src.custom === 'object' ? src.custom : {};
     const custom = { enabled: c.enabled !== false, color: typeof c.color === 'string' && HEX.test(c.color) ? c.color.toLowerCase() : DEFAULT_CONFIG.custom.color };
     const pack = typeof src.name === 'string' && src.name.trim() ? str(src.name.trim(), LIMITS.name) : null;
@@ -376,5 +400,5 @@
   const rank = (h) => h.tier * 2 + (h.kind === 'component' ? 1 : 0);
   const byStrength = (a, b) => rank(b) - rank(a);
 
-  globalThis.__CL_RULES__ = { LIMITS, TIER, DEFAULT_CONFIG, parseRule, validateConfig, siteMatches, appliesTo, compile, contextFor, hitsFor, excluded, rank, byStrength };
+  globalThis.__CL_RULES__ = { LIMITS, TIER, DEFAULT_CONFIG, PALETTE, pickColor, parseRule, validateConfig, siteMatches, appliesTo, compile, contextFor, hitsFor, excluded, rank, byStrength };
 })();
