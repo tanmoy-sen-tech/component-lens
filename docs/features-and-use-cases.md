@@ -155,6 +155,8 @@ Extension options**.
 | Export              | Downloads `component-lens-libraries.json`, a pack of your current libraries          |
 | Import pack / Paste JSON | Shows what will be added, replaced or changed in Custom before you apply it     |
 | Custom              | Whether other Angular hosts, custom elements and named React components show as Custom, and its colour |
+| Rule syntax         | Collapsed panel: every rule form and its strength                                    |
+| Packs and framework support | Collapsed panel: which frameworks get Match rules, packs built from source and component names, and how to build a pack |
 | Save / Discard      | Save is disabled while anything is invalid                                           |
 
 Checks as you type:
@@ -197,14 +199,30 @@ with no colour keeps the one it already has, or gets an unused one on import.
 Build one with the script in this repo and share the file however your team
 likes.
 
+The script is not part of the installed extension. Clone this repository, use
+Node 24, and have the library's Angular source on the same machine:
+
 ```bash
+git clone https://github.com/tanmoy-sen-tech/component-lens.git
+cd component-lens
 npm run pack -- packs/acme/pack.config.json
 ```
 
 The config names each library and, under `source`, the folder to read. The
 script collects every `@Component` and `@Directive` selector, class name and
 file, writes `acme.pack.json`, and prints any tag two libraries share so you
-can settle it with order or Exclude. The README has the full config format.
+can settle it with order or Exclude. Import that file with **Import pack**. The
+README walks through each step and the config fields.
+
+Only Angular source can be read. For React, Web Components, Vue, Svelte and
+other frameworks, write the pack by hand with Match rules:
+
+| Framework                    | Match rules            | Pack from source | Component names                                  |
+| ---------------------------- | ---------------------- | ---------------- | ------------------------------------------------ |
+| Angular                      | Yes                    | Yes              | Dev builds                                       |
+| React                        | Yes, plus `class:`     | Not supported    | Dev builds; production only with `displayName`   |
+| Web Components, Lit, Stencil | Yes, e.g. `sl-*`       | Not supported    | Not supported                                    |
+| Vue, Svelte, others          | Yes                    | Not supported    | Not supported                                    |
 
 ### Keyboard shortcuts
 
