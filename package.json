@@ -1,6 +1,6 @@
 {
   "name": "component-lens",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Chrome extension that shows which component library any element on a page comes from, with a page map.",
   "type": "module",
